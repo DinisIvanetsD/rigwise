@@ -35,7 +35,7 @@ Legenda: **Verificado** = visto a funcionar; **Parcial** = parte vista; **Não v
 | Escala 100/125/150/175% neste PC (1080p) | **Verificado** | escala do Windows mudada a sério e reposta a 100%: a janela cabe em todas (medido) e as capturas do ecrã inteiro mostram texto nítido, nada cortado; a 150% o nome do CPU e "falta administrador" encurtam com "…"; a 175% os cartões passam a 2 colunas |
 | Escala 200% | **Bloqueado** | o Windows não oferece 200% neste monitor (máximo 175%); coberto só pelo tamanho efetivo 960×492 |
 | Matriz de hardware | **Parcial** | ver `docs/hardware-matrix-0.12.0.md`: só AMD + NVIDIA (este PC) |
-| Temperatura CPU com PawnIO | **Não verificado** | precisa de administrador + PawnIO |
+| Temperatura CPU com PawnIO | **Verificado** | PawnIO 2.2.0 instalado neste PC; a app como administrador mostra 59 °C no cartão do CPU (Ryzen 5 5600X a 75%) |
 | Gaming Center | não iniciado | como pedido |
 
 ### Problema por explicar
