@@ -121,7 +121,7 @@ public partial class MainWindow
 
         Plot("#FFB020", 1, x => x.Pc.Cpu);
         Plot("#4FC3F7", 1.2, x => x.Pc.PingMs is int ms ? 100.0 * ms / pingMax : null);
-        Plot("#F2F2F2", 1.8, x => x.Fps is double f ? 100 * f / fpsMax : null);
+        Plot("#2878FF", 1.8, x => x.Fps is double f ? 100 * f / fpsMax : null);
     }
 
     void ReplayChart_MouseMove(object sender, MouseEventArgs e)

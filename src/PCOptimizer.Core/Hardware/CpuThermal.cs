@@ -41,15 +41,28 @@ public static class CpuThermal
         {
             var passive = Convert.ToInt32(o["PercentPassiveLimit"] ?? 100);
             thermalLimit = Math.Min(thermalLimit, passive);
-            // ThrottleReasons: 1 = por calor, 2 = por limite de energia (só o primeiro interessa aqui)
-            if ((Convert.ToInt32(o["ThrottleReasons"] ?? 0) & 1) != 0 || passive < 100) throttling = true;
             var k = Convert.ToInt32(o["Temperature"] ?? 0); // em Kelvin; 0 = o firmware não preenche
-            if (k > 273 && k < 400) temp = Math.Max(temp ?? 0, k - 273);
+            if (ZoneThrottling(k, passive, Convert.ToInt32(o["ThrottleReasons"] ?? 0))) throttling = true;
+            if (ZoneTempC(k) is int c) temp = Math.Max(temp ?? 0, c);
         });
 
         temp ??= LibreTemp();
         return new CpuState(speed, Math.Clamp(limit, 0, 100), Math.Clamp(thermalLimit, 0, 100), throttling || temp >= HotC, temp);
     }
+
+    /// <summary>
+    /// A temperatura de uma zona térmica ACPI, ou null quando não é uma leitura a sério: 0 (não preenchida) ou abaixo
+    /// de 20 °C (há placas-mãe que põem um valor fixo, ex. 290 K = 17 °C, que não é o processador).
+    /// </summary>
+    public static int? ZoneTempC(int kelvin) => kelvin is >= 293 and < 400 ? kelvin - 273 : null;
+
+    /// <summary>
+    /// Uma zona está a abrandar o processador por calor quando põe um teto (PercentPassiveLimit abaixo de 100) ou quando
+    /// diz que é por calor (ThrottleReasons bit 1) e está mesmo quente. Há firmware que deixa o bit ligado com a zona
+    /// fria e sem teto nenhum: isso não é abrandar.
+    /// </summary>
+    public static bool ZoneThrottling(int kelvin, int passiveLimit, int throttleReasons) =>
+        passiveLimit < 100 || ((throttleReasons & 1) != 0 && ZoneTempC(kelvin) is >= 70);
 
     /// <summary>Aviso quando o processador está a perder velocidade por calor (ou limitado por outra razão).</summary>
     public static string? Warning(CpuState s)

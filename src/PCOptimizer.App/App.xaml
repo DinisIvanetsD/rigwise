@@ -4,17 +4,17 @@
              xmlns:local="clr-namespace:PCOptimizer.App">
   <Application.Resources>
     <!-- ================= Paleta ================= -->
-    <SolidColorBrush x:Key="BgBrush" Color="#0B0B0C"/>
-    <SolidColorBrush x:Key="PanelBrush" Color="#111113"/>
-    <SolidColorBrush x:Key="CardBrush" Color="#17171A"/>
-    <SolidColorBrush x:Key="CardHoverBrush" Color="#1E1E22"/>
-    <SolidColorBrush x:Key="InputBrush" Color="#0F0F11"/>
-    <SolidColorBrush x:Key="LineBrush" Color="#2A2A2F"/>
-    <SolidColorBrush x:Key="TextBrush" Color="#EDEDED"/>
-    <SolidColorBrush x:Key="MutedBrush" Color="#9A9A9F"/>
-    <SolidColorBrush x:Key="FaintBrush" Color="#6B6B70"/>
-    <SolidColorBrush x:Key="AccentBrush" Color="#F2F2F2"/>
-    <SolidColorBrush x:Key="AccentSoftBrush" Color="#232326"/>
+    <SolidColorBrush x:Key="BgBrush" Color="#090B10"/>
+    <SolidColorBrush x:Key="PanelBrush" Color="#0C1017"/>
+    <SolidColorBrush x:Key="CardBrush" Color="#111620"/>
+    <SolidColorBrush x:Key="CardHoverBrush" Color="#151F30"/>
+    <SolidColorBrush x:Key="InputBrush" Color="#0B0F16"/>
+    <SolidColorBrush x:Key="LineBrush" Color="#202A3A"/>
+    <SolidColorBrush x:Key="TextBrush" Color="#F5F7FA"/>
+    <SolidColorBrush x:Key="MutedBrush" Color="#929DB0"/>
+    <SolidColorBrush x:Key="FaintBrush" Color="#5F6B80"/>
+    <SolidColorBrush x:Key="AccentBrush" Color="#2878FF"/>
+    <SolidColorBrush x:Key="AccentSoftBrush" Color="#13213A"/>
     <SolidColorBrush x:Key="OkBrush" Color="#3DD68C"/>
     <SolidColorBrush x:Key="WarnBrush" Color="#FFB020"/>
     <SolidColorBrush x:Key="CritBrush" Color="#FF5C5C"/>
@@ -34,7 +34,7 @@
       <Style.Triggers>
         <!-- destaque discreto ao passar o rato (sem animação: fica fluido mesmo com muitos cartões) -->
         <Trigger Property="IsMouseOver" Value="True">
-          <Setter Property="BorderBrush" Value="#3A3A40"/>
+          <Setter Property="BorderBrush" Value="#2C3A52"/>
         </Trigger>
       </Style.Triggers>
     </Style>
@@ -72,7 +72,7 @@
     <!-- ================= Botões ================= -->
     <Style TargetType="Button">
       <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
-      <Setter Property="Background" Value="#232326"/>
+      <Setter Property="Background" Value="#18202E"/>
       <Setter Property="BorderBrush" Value="Transparent"/>
       <Setter Property="Padding" Value="14,8"/>
       <Setter Property="Margin" Value="0,0,8,0"/>
@@ -145,7 +145,7 @@
     </Style>
     <Style x:Key="PrimaryButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
       <Setter Property="Background" Value="{StaticResource AccentBrush}"/>
-      <Setter Property="Foreground" Value="#0B0B0C"/>
+      <Setter Property="Foreground" Value="White"/>
       <Setter Property="FontWeight" Value="SemiBold"/>
     </Style>
     <Style x:Key="DangerButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
@@ -164,7 +164,7 @@
           <ControlTemplate TargetType="RadioButton">
             <!-- pílula arredondada: o fundo da página atual e o do rato aparecem/desaparecem com uma animação curta -->
             <Grid Margin="2,7">
-              <Border x:Name="sel" CornerRadius="10" Background="{StaticResource AccentSoftBrush}" BorderBrush="#3A3A40" BorderThickness="1" Opacity="0"/>
+              <Border x:Name="sel" CornerRadius="10" Background="{StaticResource AccentSoftBrush}" BorderBrush="#2C3A52" BorderThickness="1" Opacity="0"/>
               <Border x:Name="hov" CornerRadius="10" Background="White" Opacity="0"/>
               <ContentPresenter Margin="14,7" VerticalAlignment="Center"/>
             </Grid>
@@ -200,6 +200,73 @@
                   <BeginStoryboard>
                     <Storyboard>
                       <DoubleAnimation Storyboard.TargetName="sel" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.2"/>
+                    </Storyboard>
+                  </BeginStoryboard>
+                </Trigger.ExitActions>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <!-- Ícones: Segoe Fluent Icons (Windows 11) com o MDL2 Assets como reserva (Windows 10) -->
+    <FontFamily x:Key="IconFont">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+    <Style x:Key="Icon" TargetType="TextBlock">
+      <Setter Property="FontFamily" Value="{StaticResource IconFont}"/>
+      <Setter Property="FontSize" Value="16"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+
+    <!-- Barra lateral: linha inteira, barra azul à esquerda e fundo azul suave na página atual -->
+    <Style x:Key="SideNavButton" TargetType="RadioButton">
+      <Setter Property="Foreground" Value="{StaticResource MutedBrush}"/>
+      <Setter Property="FontSize" Value="13.5"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Margin" Value="0,1"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="RadioButton">
+            <Grid>
+              <Border x:Name="sel" CornerRadius="10" Background="{StaticResource AccentSoftBrush}" Opacity="0"/>
+              <Border x:Name="hov" CornerRadius="10" Background="White" Opacity="0"/>
+              <Border x:Name="bar" Width="3" CornerRadius="2" Margin="0,9" HorizontalAlignment="Left" Background="{StaticResource AccentBrush}" Opacity="0"/>
+              <ContentPresenter Margin="14,9" VerticalAlignment="Center"/>
+            </Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+                <Trigger.EnterActions>
+                  <BeginStoryboard>
+                    <Storyboard>
+                      <DoubleAnimation Storyboard.TargetName="hov" Storyboard.TargetProperty="Opacity" To="0.05" Duration="0:0:0.15"/>
+                    </Storyboard>
+                  </BeginStoryboard>
+                </Trigger.EnterActions>
+                <Trigger.ExitActions>
+                  <BeginStoryboard>
+                    <Storyboard>
+                      <DoubleAnimation Storyboard.TargetName="hov" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.25"/>
+                    </Storyboard>
+                  </BeginStoryboard>
+                </Trigger.ExitActions>
+              </Trigger>
+              <Trigger Property="IsChecked" Value="True">
+                <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+                <Setter Property="FontWeight" Value="SemiBold"/>
+                <Trigger.EnterActions>
+                  <BeginStoryboard>
+                    <Storyboard>
+                      <DoubleAnimation Storyboard.TargetName="sel" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.2"/>
+                      <DoubleAnimation Storyboard.TargetName="bar" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.2"/>
+                    </Storyboard>
+                  </BeginStoryboard>
+                </Trigger.EnterActions>
+                <Trigger.ExitActions>
+                  <BeginStoryboard>
+                    <Storyboard>
+                      <DoubleAnimation Storyboard.TargetName="sel" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.2"/>
+                      <DoubleAnimation Storyboard.TargetName="bar" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.2"/>
                     </Storyboard>
                   </BeginStoryboard>
                 </Trigger.ExitActions>
@@ -492,7 +559,7 @@
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="Thumb">
-            <Border x:Name="t" CornerRadius="4" Background="#3A3A40"/>
+            <Border x:Name="t" CornerRadius="4" Background="#2C3A52"/>
             <ControlTemplate.Triggers>
               <Trigger Property="IsMouseOver" Value="True">
                 <Setter TargetName="t" Property="Background" Value="#55555C"/>

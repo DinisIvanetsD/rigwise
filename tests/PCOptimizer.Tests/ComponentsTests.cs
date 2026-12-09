@@ -69,6 +69,20 @@ public class CpuThermalTests
         Assert.NotNull(CpuThermal.Warning(new(1.0, 50, 100, false, null)));
     }
 
+    [Theory]
+    [InlineData(0, null)]     // o firmware não preenche
+    [InlineData(290, null)]   // valor fixo de 17 °C de algumas placas-mãe: não é o processador
+    [InlineData(338, 65)]
+    public void Zone_temperature_ignores_fake_values(int kelvin, int? expected) => Assert.Equal(expected, CpuThermal.ZoneTempC(kelvin));
+
+    [Theory]
+    [InlineData(290, 100, 1, false)] // bit "por calor" ligado mas zona fria e sem teto (visto num Ryzen 5600X): não abranda
+    [InlineData(363, 100, 1, true)]  // 90 °C com o bit ligado
+    [InlineData(300, 80, 0, true)]   // teto de 80%: abranda, seja qual for a temperatura
+    [InlineData(363, 100, 2, false)] // bit 2 = limite de energia, não calor
+    public void Zone_throttling_needs_a_real_signal(int kelvin, int passive, int reasons, bool expected) =>
+        Assert.Equal(expected, CpuThermal.ZoneThrottling(kelvin, passive, reasons));
+
     [Fact]
     public void Reads_this_pc_without_failing()
     {

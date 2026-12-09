@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Rigwise" Width="1280" Height="840" MinWidth="1040" MinHeight="640" Icon="/app.ico"
         Background="{StaticResource BgBrush}" Foreground="{StaticResource TextBrush}"
-        FontFamily="Segoe UI" FontSize="13" WindowStartupLocation="CenterScreen">
+        FontFamily="Inter, Segoe UI Variable Text, Segoe UI" FontSize="13" WindowStartupLocation="CenterScreen">
 
   <Window.Resources>
     <!-- Cartão de um problema/resultado -->
@@ -50,9 +50,85 @@
         </DataTrigger>
       </DataTemplate.Triggers>
     </DataTemplate>
+    <!-- Cartão de hardware do Início (HwCardVm, MainWindow.Dashboard.cs) -->
+    <DataTemplate x:Key="HwCardTemplate">
+      <Border Style="{StaticResource Card}" Margin="0,0,12,12" Padding="18,16">
+        <StackPanel>
+          <DockPanel>
+            <Border DockPanel.Dock="Left" Width="34" Height="34" CornerRadius="9" Background="{StaticResource AccentSoftBrush}">
+              <TextBlock Style="{StaticResource Icon}" Text="{Binding Glyph}" Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Center"/>
+            </Border>
+            <Border DockPanel.Dock="Right" CornerRadius="9" Padding="8,2" VerticalAlignment="Center" Background="{Binding StatusSoft}">
+              <TextBlock Text="{Binding Status}" Foreground="{Binding StatusBrush}" FontSize="11" FontWeight="SemiBold"/>
+            </Border>
+            <TextBlock Text="{Binding Title}" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="10,0,6,0" TextTrimming="CharacterEllipsis"/>
+          </DockPanel>
+          <TextBlock Text="{Binding Model}" Foreground="{StaticResource MutedBrush}" FontSize="12" Margin="0,12,0,0" TextTrimming="CharacterEllipsis" ToolTip="{Binding Model}"/>
+          <TextBlock Text="{Binding Value}" FontSize="30" FontWeight="SemiBold" Margin="0,4,0,0"/>
+          <TextBlock Text="{Binding Detail}" Foreground="{StaticResource FaintBrush}" FontSize="12" TextTrimming="CharacterEllipsis" ToolTip="{Binding Detail}"/>
+          <ProgressBar Value="{Binding Percent, Mode=OneWay}" Foreground="{Binding StatusBrush}" Margin="0,12,0,12"/>
+          <Button Content="Ver detalhes  →" Tag="{Binding Tab}" Click="HwDetails_Click" HorizontalAlignment="Left" Padding="10,5" Margin="0"/>
+        </StackPanel>
+      </Border>
+    </DataTemplate>
   </Window.Resources>
 
   <Grid Background="{StaticResource BgBrush}">
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="232"/>
+      <ColumnDefinition Width="*"/>
+    </Grid.ColumnDefinitions>
+
+    <!-- ===================== BARRA LATERAL ===================== -->
+    <Border Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,1,0">
+      <DockPanel Margin="14,18,14,14">
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="8,0,0,22">
+          <Image Source="/logo.png" Width="30" Height="30" RenderOptions.BitmapScalingMode="HighQuality"/>
+          <TextBlock Text="Rigwise" FontSize="17" FontWeight="Bold" Margin="10,0,0,0" VerticalAlignment="Center"/>
+        </StackPanel>
+        <TextBlock x:Name="VersionText" DockPanel.Dock="Bottom" Foreground="{StaticResource FaintBrush}" FontSize="11" Margin="10,10,0,0"/>
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+          <!-- as áreas do menu; cada uma junta as abas de um assunto (ver MainWindow.Areas.cs) -->
+          <StackPanel x:Name="NavPanel">
+            <RadioButton Style="{StaticResource SideNavButton}" GroupName="nav" Tag="home" Checked="Nav_Checked" IsChecked="True">
+              <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Icon}" Text="&#xE80F;" Margin="0,0,12,0"/><TextBlock Text="Início"/></StackPanel>
+            </RadioButton>
+            <RadioButton Style="{StaticResource SideNavButton}" GroupName="nav" Tag="pc" Checked="Nav_Checked">
+              <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Icon}" Text="&#xE7F8;" Margin="0,0,12,0"/><TextBlock Text="O meu PC"/></StackPanel>
+            </RadioButton>
+            <RadioButton Style="{StaticResource SideNavButton}" GroupName="nav" Tag="games" Checked="Nav_Checked">
+              <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Icon}" Text="&#xE7FC;" Margin="0,0,12,0"/><TextBlock Text="Jogos"/></StackPanel>
+            </RadioButton>
+            <RadioButton Style="{StaticResource SideNavButton}" GroupName="nav" Tag="analyze" Checked="Nav_Checked">
+              <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Icon}" Text="&#xE9D9;" Margin="0,0,12,0"/><TextBlock Text="Analisar"/></StackPanel>
+            </RadioButton>
+            <RadioButton Style="{StaticResource SideNavButton}" GroupName="nav" Tag="optimize" Checked="Nav_Checked">
+              <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Icon}" Text="&#xE945;" Margin="0,0,12,0"/><TextBlock Text="Otimizar"/></StackPanel>
+            </RadioButton>
+            <RadioButton Style="{StaticResource SideNavButton}" GroupName="nav" Tag="health" Checked="Nav_Checked">
+              <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Icon}" Text="&#xE95E;" Margin="0,0,12,0"/><TextBlock Text="Centro de saúde"/></StackPanel>
+            </RadioButton>
+            <RadioButton Style="{StaticResource SideNavButton}" GroupName="nav" Tag="storage" Checked="Nav_Checked">
+              <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Icon}" Text="&#xEDA2;" Margin="0,0,12,0"/><TextBlock Text="Armazenamento"/></StackPanel>
+            </RadioButton>
+            <RadioButton Style="{StaticResource SideNavButton}" GroupName="nav" Tag="network" Checked="Nav_Checked">
+              <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Icon}" Text="&#xE968;" Margin="0,0,12,0"/><TextBlock Text="Rede"/></StackPanel>
+            </RadioButton>
+            <RadioButton Style="{StaticResource SideNavButton}" GroupName="nav" Tag="drivers" Checked="Nav_Checked">
+              <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Icon}" Text="&#xE90F;" Margin="0,0,12,0"/><TextBlock Text="Drivers"/></StackPanel>
+            </RadioButton>
+            <RadioButton Style="{StaticResource SideNavButton}" GroupName="nav" Tag="history" Checked="Nav_Checked">
+              <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Icon}" Text="&#xE81C;" Margin="0,0,12,0"/><TextBlock Text="Histórico"/></StackPanel>
+            </RadioButton>
+            <RadioButton Style="{StaticResource SideNavButton}" GroupName="nav" Tag="settings" Checked="Nav_Checked">
+              <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Icon}" Text="&#xE713;" Margin="0,0,12,0"/><TextBlock Text="Definições"/></StackPanel>
+            </RadioButton>
+          </StackPanel>
+        </ScrollViewer>
+      </DockPanel>
+    </Border>
+
+    <Grid Grid.Column="1">
     <Grid.RowDefinitions>
       <RowDefinition Height="Auto"/>
       <RowDefinition Height="Auto"/>
@@ -60,174 +136,277 @@
     </Grid.RowDefinitions>
 
     <!-- ===================== CABEÇALHO ===================== -->
-    <Border Background="{StaticResource PanelBrush}" Padding="16,10">
-      <DockPanel>
-        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-          <Image Source="/logo.png" Width="28" Height="28" RenderOptions.BitmapScalingMode="HighQuality"/>
-          <TextBlock Text="Rigwise" FontSize="15" FontWeight="SemiBold" Margin="10,0,0,0" VerticalAlignment="Center"/>
-          <TextBlock x:Name="VersionText" Foreground="{StaticResource FaintBrush}" FontSize="11" Margin="8,2,0,0" VerticalAlignment="Center"/>
-        </StackPanel>
-        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-          <Border x:Name="UpdateBadge" Background="{StaticResource AccentSoftBrush}" CornerRadius="6" Padding="10,4"
-                  Margin="0,0,8,0" Cursor="Hand" Visibility="Collapsed" MouseLeftButtonUp="UpdateBadge_Click">
-            <TextBlock Text="⬆  Versão nova" Foreground="{StaticResource TextBrush}" FontSize="12" FontWeight="SemiBold"/>
-          </Border>
-          <Border Cursor="Hand" MouseLeftButtonUp="Health_Click" Margin="0,0,14,0" VerticalAlignment="Center"
-                  ToolTip="Saúde do PC (a partir do Diagnóstico)">
+    <DockPanel Margin="26,18,26,6">
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+        <Border x:Name="UpdateBadge" Background="{StaticResource AccentSoftBrush}" CornerRadius="8" Padding="10,5"
+                Margin="0,0,8,0" Cursor="Hand" Visibility="Collapsed" MouseLeftButtonUp="UpdateBadge_Click">
+          <TextBlock Text="⬆  Versão nova" Foreground="{StaticResource TextBrush}" FontSize="12" FontWeight="SemiBold"/>
+        </Border>
+        <!-- só usados pelo código; o texto da saúde fica no Início -->
+        <ProgressBar x:Name="HealthBar" Maximum="100" Visibility="Collapsed"/>
+        <TextBlock x:Name="HealthText" Visibility="Collapsed"/>
+        <ProgressBar x:Name="SideCpuBar" Maximum="100" Visibility="Collapsed"/>
+        <ProgressBar x:Name="SideRamBar" Maximum="100" Visibility="Collapsed"/>
+        <Border x:Name="AdminBadge" Style="{StaticResource Badge}" Padding="10,5" Margin="0,0,8,0" CornerRadius="8" VerticalAlignment="Center">
+          <TextBlock x:Name="AdminText" FontSize="12"/>
+        </Border>
+        <Button x:Name="ElevateButton" Content="🛡  Administrador" Click="Elevate_Click" Style="{StaticResource PrimaryButton}" Margin="0,0,8,0" Padding="12,7"
+                ToolTip="Para aplicar ajustes, instalar drivers e ler os relatórios de crash"/>
+        <!-- avisos: os problemas que o último diagnóstico encontrou -->
+        <Button x:Name="NotifyButton" Click="Notify_Click" Padding="10,7" Margin="0,0,8,0" ToolTip="Avisos do último diagnóstico">
+          <Grid>
+            <TextBlock Style="{StaticResource Icon}" Text="&#xEA8F;" FontSize="15"/>
+            <Border x:Name="NotifyBadge" Background="{StaticResource CritBrush}" CornerRadius="7" MinWidth="14" Height="14" Padding="3,0"
+                    HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-6,-8,0" Visibility="Collapsed">
+              <TextBlock x:Name="NotifyCount" FontSize="9.5" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+          </Grid>
+        </Button>
+        <Button Click="Settings_Click" Padding="10,7" Margin="0" ToolTip="Definições">
+          <TextBlock Style="{StaticResource Icon}" Text="&#xE713;" FontSize="15"/>
+        </Button>
+      </StackPanel>
+      <StackPanel VerticalAlignment="Center">
+        <TextBlock x:Name="WelcomeText" Text="Bem-vindo de volta" FontSize="22" FontWeight="SemiBold"/>
+        <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+          <Border Cursor="Hand" MouseLeftButtonUp="Health_Click" ToolTip="Saúde do PC (a partir do Diagnóstico)" Background="Transparent">
             <StackPanel Orientation="Horizontal">
-              <TextBlock Text="Saúde" Foreground="{StaticResource FaintBrush}" FontSize="12" VerticalAlignment="Center"/>
-              <TextBlock x:Name="HealthScore" Text="—" FontSize="14" FontWeight="Bold" Margin="6,0,0,0" VerticalAlignment="Center"/>
+              <Ellipse x:Name="StatusDot" Width="8" Height="8" Fill="{StaticResource MutedBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+              <TextBlock x:Name="StatusText" Text="A analisar o PC…" Foreground="{StaticResource MutedBrush}" FontSize="12.5" VerticalAlignment="Center"/>
+              <TextBlock Text="  ·  Saúde " Foreground="{StaticResource FaintBrush}" FontSize="12.5" VerticalAlignment="Center"/>
+              <TextBlock x:Name="HealthScore" Text="—" FontSize="12.5" FontWeight="Bold" VerticalAlignment="Center"/>
             </StackPanel>
           </Border>
-          <!-- só usados pelo código; o texto da saúde fica no Início -->
-          <ProgressBar x:Name="HealthBar" Maximum="100" Visibility="Collapsed"/>
-          <TextBlock x:Name="HealthText" Visibility="Collapsed"/>
-          <ProgressBar x:Name="SideCpuBar" Maximum="100" Visibility="Collapsed"/>
-          <ProgressBar x:Name="SideRamBar" Maximum="100" Visibility="Collapsed"/>
-          <TextBlock Text="CPU" Foreground="{StaticResource FaintBrush}" FontSize="12" VerticalAlignment="Center"/>
-          <TextBlock x:Name="SideCpuText" Text="—" FontSize="12" Margin="5,0,12,0" Width="30" VerticalAlignment="Center"/>
-          <TextBlock Text="RAM" Foreground="{StaticResource FaintBrush}" FontSize="12" VerticalAlignment="Center"/>
-          <TextBlock x:Name="SideRamText" Text="—" FontSize="12" Margin="5,0,14,0" Width="30" VerticalAlignment="Center"/>
-          <Border x:Name="AdminBadge" Style="{StaticResource Badge}" Padding="10,4" Margin="0" CornerRadius="6" VerticalAlignment="Center">
-            <TextBlock x:Name="AdminText" FontSize="12"/>
-          </Border>
-          <Button x:Name="ElevateButton" Content="🛡  Administrador" Click="Elevate_Click" Style="{StaticResource PrimaryButton}" Margin="0" Padding="10,4"
-                  ToolTip="Para aplicar ajustes, instalar drivers e ler os relatórios de crash"/>
+          <TextBlock Text="  ·  CPU " Foreground="{StaticResource FaintBrush}" FontSize="12.5" VerticalAlignment="Center"/>
+          <TextBlock x:Name="SideCpuText" Text="—" FontSize="12.5" VerticalAlignment="Center"/>
+          <TextBlock Text="  ·  RAM " Foreground="{StaticResource FaintBrush}" FontSize="12.5" VerticalAlignment="Center"/>
+          <TextBlock x:Name="SideRamText" Text="—" FontSize="12.5" VerticalAlignment="Center"/>
         </StackPanel>
-      </DockPanel>
-    </Border>
+      </StackPanel>
+    </DockPanel>
 
-    <!-- ===================== ABAS ===================== -->
-    <Border Grid.Row="1" Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1" Padding="10,0">
-      <DockPanel>
-        <!-- as 6 áreas; cada uma junta as abas de um assunto (ver MainWindow.Areas.cs) -->
-        <StackPanel x:Name="NavPanel" Orientation="Horizontal" DockPanel.Dock="Left">
-          <RadioButton Style="{StaticResource NavButton}" GroupName="nav" Tag="home" Content="Início" Checked="Nav_Checked" IsChecked="True"/>
-          <RadioButton Style="{StaticResource NavButton}" GroupName="nav" Tag="fix" Content="Corrigir" Checked="Nav_Checked"/>
-          <RadioButton Style="{StaticResource NavButton}" GroupName="nav" Tag="games" Content="Jogos" Checked="Nav_Checked"/>
-          <RadioButton Style="{StaticResource NavButton}" GroupName="nav" Tag="clean" Content="Limpar" Checked="Nav_Checked"/>
-          <RadioButton Style="{StaticResource NavButton}" GroupName="nav" Tag="system" Content="Sistema" Checked="Nav_Checked"/>
-          <RadioButton Style="{StaticResource NavButton}" GroupName="nav" Tag="history" Content="Histórico" Checked="Nav_Checked"/>
-        </StackPanel>
-        <Button DockPanel.Dock="Right" Content="⚙  Definições" Click="Settings_Click" HorizontalAlignment="Right" VerticalAlignment="Center"
-                Padding="10,4" Margin="0" ToolTip="Definições"/>
-        <!-- os separadores da área escolhida (escondido nas áreas com uma só aba) -->
-        <StackPanel x:Name="SubNavPanel" Orientation="Horizontal" VerticalAlignment="Center" Margin="18,0,0,0"/>
-      </DockPanel>
-    </Border>
+    <!-- os separadores da área escolhida (escondido nas áreas com uma só aba) -->
+    <StackPanel x:Name="SubNavPanel" Grid.Row="1" Orientation="Horizontal" Margin="26,8,26,0"/>
 
-    <TabControl x:Name="Tabs" Grid.Row="2" Margin="16,0,16,0" SelectedIndex="0" SelectionChanged="Tabs_SelectionChanged">
+    <TabControl x:Name="Tabs" Grid.Row="2" Margin="18,0,18,0" SelectedIndex="0" SelectionChanged="Tabs_SelectionChanged">
 
       <!-- ===================== INÍCIO ===================== -->
       <TabItem Header="Início" x:Name="HomeTab" Tag="O estado do PC e o que fazer agora.">
         <ScrollViewer VerticalScrollBarVisibility="Auto">
-          <StackPanel Margin="8,16,12,16">
+          <StackPanel Margin="8,12,8,16">
 
-            <!-- Saúde -->
-            <Border Style="{StaticResource Card}" Padding="22,18">
-              <Grid>
-                <Grid.ColumnDefinitions>
-                  <ColumnDefinition Width="170"/>
-                  <ColumnDefinition Width="*"/>
-                  <ColumnDefinition Width="300"/>
-                </Grid.ColumnDefinitions>
-                <StackPanel VerticalAlignment="Center">
-                  <TextBlock Text="SAÚDE DO PC" Style="{StaticResource Caption}"/>
-                  <StackPanel Orientation="Horizontal">
-                    <TextBlock x:Name="HomeScore" Text="—" FontSize="56" FontWeight="Bold"/>
-                    <TextBlock Text="/100" Foreground="{StaticResource FaintBrush}" FontSize="16" VerticalAlignment="Bottom" Margin="4,0,0,14"/>
+            <!-- Hardware ao vivo (MainWindow.Dashboard.cs) -->
+            <UniformGrid x:Name="HwGrid" Columns="4" Margin="0,0,-12,0">
+              <ContentControl x:Name="CpuCard" ContentTemplate="{StaticResource HwCardTemplate}" Focusable="False"/>
+              <ContentControl x:Name="GpuCard" ContentTemplate="{StaticResource HwCardTemplate}" Focusable="False"/>
+              <ContentControl x:Name="RamCard" ContentTemplate="{StaticResource HwCardTemplate}" Focusable="False"/>
+              <ContentControl x:Name="DiskCard" ContentTemplate="{StaticResource HwCardTemplate}" Focusable="False"/>
+            </UniformGrid>
+
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="12"/>
+                <ColumnDefinition Width="340"/>
+              </Grid.ColumnDefinitions>
+
+              <!-- Saúde do PC -->
+              <Border Style="{StaticResource Card}" Padding="22,18">
+                <StackPanel>
+                  <Grid>
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="170"/>
+                      <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel VerticalAlignment="Center">
+                      <TextBlock Text="SAÚDE DO PC" Style="{StaticResource Caption}"/>
+                      <StackPanel Orientation="Horizontal">
+                        <TextBlock x:Name="HomeScore" Text="—" FontSize="56" FontWeight="Bold"/>
+                        <TextBlock Text="/100" Foreground="{StaticResource FaintBrush}" FontSize="16" VerticalAlignment="Bottom" Margin="4,0,0,14"/>
+                      </StackPanel>
+                      <TextBlock x:Name="HomeVerdict" FontWeight="SemiBold" FontSize="14"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="12,0,0,0">
+                      <UniformGrid Columns="2">
+                        <StackPanel Margin="0,0,12,0">
+                          <TextBlock Text="PROBLEMAS" Style="{StaticResource Caption}"/>
+                          <TextBlock x:Name="HomeProblemsText" Text="—" FontSize="20" FontWeight="SemiBold" Margin="0,4,0,0"/>
+                        </StackPanel>
+                        <StackPanel>
+                          <TextBlock Text="ÚLTIMO DIAGNÓSTICO" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis"/>
+                          <TextBlock x:Name="HomeLastScanText" Text="—" FontSize="20" FontWeight="SemiBold" Margin="0,4,0,0"/>
+                        </StackPanel>
+                      </UniformGrid>
+                      <!-- repetia "Recomendações" --><ItemsControl x:Name="HomeReasons" Visibility="Collapsed">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate>
+                            <DockPanel Margin="0,2">
+                              <TextBlock DockPanel.Dock="Right" Text="{Binding Points}" Foreground="{Binding Brush}" FontWeight="SemiBold" FontSize="12" Margin="10,0,0,0"/>
+                              <TextBlock Text="{Binding Text}" Foreground="{StaticResource MutedBrush}" FontSize="12.5" TextTrimming="CharacterEllipsis"/>
+                            </DockPanel>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </StackPanel>
+                  </Grid>
+                  <WrapPanel Margin="0,14,0,0">
+                    <Button x:Name="HomeScanButton" Content="↻  Analisar" Click="HomeScan_Click" Style="{StaticResource PrimaryButton}" Padding="12,6" Margin="0,0,8,4"/>
+                    <Button x:Name="HomeResetButton" Content="Contar só a partir de hoje" Click="HomeResetStability_Click" Padding="12,6" Margin="0,0,8,4"
+                            ToolTip="Depois de resolveres um problema: os ecrãs azuis, desligares e crashes antigos deixam de contar para a saúde"/>
+                    <TextBlock x:Name="HomeScanText" Foreground="{StaticResource FaintBrush}" FontSize="11.5" VerticalAlignment="Center" Margin="4,0,0,4"/>
+                  </WrapPanel>
+                  <StackPanel x:Name="HomeChartPanel" Margin="0,16,0,0">
+                    <TextBlock Text="EVOLUÇÃO DA SAÚDE" Style="{StaticResource Caption}"/>
+                    <Border Background="{StaticResource InputBrush}" CornerRadius="10" Margin="0,6,0,0" Height="96" Padding="8">
+                      <Grid>
+                        <Canvas x:Name="HomeChart" ClipToBounds="True"/>
+                        <TextBlock x:Name="HomeChartEmpty" Text="Sem dados ainda." Foreground="{StaticResource FaintBrush}"
+                                   FontSize="11" TextWrapping="Wrap" TextAlignment="Center" VerticalAlignment="Center"/>
+                      </Grid>
+                    </Border>
+                    <TextBlock x:Name="HomeChartText" Foreground="{StaticResource FaintBrush}" FontSize="11" Margin="0,4,0,0"/>
                   </StackPanel>
-                  <TextBlock x:Name="HomeVerdict" FontWeight="SemiBold" FontSize="14"/>
                 </StackPanel>
-                <StackPanel Grid.Column="1" Margin="10,0,20,0" VerticalAlignment="Center">
-                  
-                  <!-- repetia "O que fazer agora" --><ItemsControl x:Name="HomeReasons" Visibility="Collapsed">
+              </Border>
+
+              <!-- Ações rápidas -->
+              <Border Grid.Column="2" Style="{StaticResource Card}">
+                <StackPanel>
+                  <TextBlock Text="Ações rápidas" Style="{StaticResource H2}" Margin="0,0,0,12"/>
+                  <UniformGrid Columns="2" Margin="0,0,-8,0">
+                    <Button Click="HomeShortcut_Click" Tag="scan" Margin="0,0,8,8" Padding="10,12">
+                      <StackPanel>
+                        <TextBlock Style="{StaticResource Icon}" Text="&#xE9D9;" FontSize="20" Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Center"/>
+                        <TextBlock Text="Analisar o PC" FontWeight="SemiBold" FontSize="12.5" Margin="0,8,0,0" HorizontalAlignment="Center"/>
+                      </StackPanel>
+                    </Button>
+                    <Button Click="HomeShortcut_Click" Tag="fps" Margin="0,0,8,8" Padding="10,12">
+                      <StackPanel>
+                        <TextBlock Style="{StaticResource Icon}" Text="&#xE7FC;" FontSize="20" Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Center"/>
+                        <TextBlock Text="Análise de jogos" FontWeight="SemiBold" FontSize="12.5" Margin="0,8,0,0" HorizontalAlignment="Center"/>
+                      </StackPanel>
+                    </Button>
+                    <Button Click="HomeShortcut_Click" Tag="gaming" Margin="0,0,8,8" Padding="10,12">
+                      <StackPanel>
+                        <TextBlock Style="{StaticResource Icon}" Text="&#xE945;" FontSize="20" Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Center"/>
+                        <TextBlock Text="Otimizar o PC" FontWeight="SemiBold" FontSize="12.5" Margin="0,8,0,0" HorizontalAlignment="Center"/>
+                      </StackPanel>
+                    </Button>
+                    <Button Click="HomeShortcut_Click" Tag="ram" Margin="0,0,8,8" Padding="10,12">
+                      <StackPanel>
+                        <TextBlock Style="{StaticResource Icon}" Text="&#xE95E;" FontSize="20" Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Center"/>
+                        <TextBlock Text="Verificar a saúde" FontWeight="SemiBold" FontSize="12.5" Margin="0,8,0,0" HorizontalAlignment="Center"/>
+                      </StackPanel>
+                    </Button>
+                    <Button Click="HomeShortcut_Click" Tag="cleanup" Margin="0,0,8,8" Padding="10,12">
+                      <StackPanel>
+                        <TextBlock Style="{StaticResource Icon}" Text="&#xE74D;" FontSize="20" Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Center"/>
+                        <TextBlock Text="Libertar espaço" FontWeight="SemiBold" FontSize="12.5" Margin="0,8,0,0" HorizontalAlignment="Center"/>
+                      </StackPanel>
+                    </Button>
+                    <Button Click="HomeShortcut_Click" Tag="drivers" Margin="0,0,8,8" Padding="10,12">
+                      <StackPanel>
+                        <TextBlock Style="{StaticResource Icon}" Text="&#xE90F;" FontSize="20" Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Center"/>
+                        <TextBlock Text="Atualizar drivers" FontWeight="SemiBold" FontSize="12.5" Margin="0,8,0,0" HorizontalAlignment="Center"/>
+                      </StackPanel>
+                    </Button>
+                  </UniformGrid>
+                </StackPanel>
+              </Border>
+            </Grid>
+
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="12"/>
+                <ColumnDefinition Width="340"/>
+              </Grid.ColumnDefinitions>
+
+              <StackPanel>
+                <!-- Recomendações (os problemas do último diagnóstico) -->
+                <DockPanel Margin="2,6,0,10">
+                  <Button DockPanel.Dock="Right" Content="Ver tudo no Diagnóstico →" Click="HomeGoDiag_Click" Padding="10,4" Margin="0"/>
+                  <TextBlock Text="Recomendações" Style="{StaticResource H2}" Margin="0" VerticalAlignment="Center"/>
+                </DockPanel>
+                <TextBlock x:Name="HomeTodoEmpty" Text="✓ Nada urgente. O PC está bem!" Foreground="{StaticResource OkBrush}" Margin="2,0,0,14" Visibility="Collapsed"/>
+                <ItemsControl x:Name="HomeTodo" Margin="0,0,0,8">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <Border Style="{StaticResource Card}" Padding="14,12" Margin="0,0,0,8">
+                        <Grid>
+                          <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="4"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                          </Grid.ColumnDefinitions>
+                          <Border Background="{Binding Brush}" CornerRadius="2"/>
+                          <StackPanel Grid.Column="1" Margin="14,0,12,0" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="14" TextWrapping="Wrap"/>
+                            <TextBlock Text="{Binding Finding.Message}" Foreground="{StaticResource AccentBrush}" FontSize="12" TextWrapping="Wrap"
+                                       Visibility="{Binding Finding.HasMessage, Converter={StaticResource BoolToVis}}"/>
+                          </StackPanel>
+                          <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                            <ItemsControl ItemsSource="{Binding TopActions}">
+                              <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate>
+                              </ItemsControl.ItemsPanel>
+                              <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                  <Button Content="{Binding Label}" Click="FixAction_Click" Style="{StaticResource PrimaryButton}" Padding="10,5" Margin="0,0,6,0"/>
+                                </DataTemplate>
+                              </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <Button Content="{Binding GoLabel}" Click="HomeTodoGo_Click" Padding="10,5" Margin="0"/>
+                          </StackPanel>
+                        </Grid>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- O que se passa? (começar pelo problema) -->
+                <Border Style="{StaticResource Card}">
+                  <StackPanel>
+                    <TextBlock Text="O que se passa?" Style="{StaticResource H2}"/>
+                    <TextBlock Style="{StaticResource Muted}" Margin="0,0,0,10" Text="Escolhe o problema: a app leva-te ao sítio certo e começa a verificação."/>
+                    <WrapPanel>
+                      <Button Content="🌐  Os jogos dão lag" Tag="lag" Click="Problem_Click" Margin="0,0,8,8"/>
+                      <Button Content="📈  Poucos FPS" Tag="fps" Click="Problem_Click" Margin="0,0,8,8"/>
+                      <Button Content="🐢  O PC está lento" Tag="slow" Click="Problem_Click" Margin="0,0,8,8"/>
+                      <Button Content="💥  Ecrãs azuis ou crashes" Tag="crash" Click="Problem_Click" Margin="0,0,8,8"/>
+                      <Button Content="💾  Falta espaço" Tag="space" Click="Problem_Click" Margin="0,0,8,8"/>
+                    </WrapPanel>
+                  </StackPanel>
+                </Border>
+              </StackPanel>
+
+              <!-- Atividade recente -->
+              <Border Grid.Column="2" Style="{StaticResource Card}" VerticalAlignment="Top" Margin="0,6,0,12">
+                <StackPanel>
+                  <DockPanel Margin="0,0,0,10">
+                    <Button DockPanel.Dock="Right" Content="Histórico →" Click="HomeShortcut_Click" Tag="history" Padding="10,4" Margin="0"/>
+                    <TextBlock Text="Atividade recente" Style="{StaticResource H2}" Margin="0" VerticalAlignment="Center"/>
+                  </DockPanel>
+                  <TextBlock x:Name="ActivityEmpty" Text="Nada nos últimos 14 dias." Style="{StaticResource Muted}" Visibility="Collapsed"/>
+                  <ItemsControl x:Name="ActivityList">
                     <ItemsControl.ItemTemplate>
                       <DataTemplate>
-                        <DockPanel Margin="0,2">
-                          <TextBlock DockPanel.Dock="Right" Text="{Binding Points}" Foreground="{Binding Brush}" FontWeight="SemiBold" FontSize="12" Margin="10,0,0,0"/>
-                          <TextBlock Text="{Binding Text}" Foreground="{StaticResource MutedBrush}" FontSize="12.5" TextTrimming="CharacterEllipsis"/>
+                        <DockPanel Margin="0,6">
+                          <Border DockPanel.Dock="Left" Width="30" Height="30" CornerRadius="8" Background="{StaticResource AccentSoftBrush}" VerticalAlignment="Top" Margin="0,0,10,0">
+                            <TextBlock Style="{StaticResource Icon}" Text="{Binding Glyph}" FontSize="13" Foreground="{Binding Brush}" HorizontalAlignment="Center"/>
+                          </Border>
+                          <TextBlock DockPanel.Dock="Right" Text="{Binding When}" Foreground="{StaticResource FaintBrush}" FontSize="11" Margin="8,1,0,0" VerticalAlignment="Top"/>
+                          <StackPanel>
+                            <TextBlock Text="{Binding Title}" FontSize="12.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip="{Binding Title}"/>
+                            <TextBlock Text="{Binding Detail}" FontSize="11.5" Foreground="{StaticResource FaintBrush}" TextTrimming="CharacterEllipsis"/>
+                          </StackPanel>
                         </DockPanel>
                       </DataTemplate>
                     </ItemsControl.ItemTemplate>
                   </ItemsControl>
-                  <DockPanel Margin="0,10,0,0">
-                    <Button x:Name="HomeScanButton" DockPanel.Dock="Right" Content="↻  Analisar" Click="HomeScan_Click" Padding="10,4" Margin="0"/>
-                    <Button x:Name="HomeResetButton" DockPanel.Dock="Right" Content="Contar só a partir de hoje" Click="HomeResetStability_Click" Padding="10,4" Margin="0,0,8,0"
-                            ToolTip="Depois de resolveres um problema: os ecrãs azuis, desligares e crashes antigos deixam de contar para a saúde"/>
-                    <TextBlock x:Name="HomeScanText" Foreground="{StaticResource FaintBrush}" FontSize="11.5" VerticalAlignment="Center"/>
-                  </DockPanel>
                 </StackPanel>
-                <StackPanel x:Name="HomeChartPanel" Grid.Column="2" VerticalAlignment="Center">
-                  <TextBlock Text="EVOLUÇÃO" Style="{StaticResource Caption}"/>
-                  <Border Background="{StaticResource InputBrush}" CornerRadius="8" Margin="0,6,0,0" Height="96" Padding="8">
-                    <Grid>
-                      <Canvas x:Name="HomeChart" ClipToBounds="True"/>
-                      <TextBlock x:Name="HomeChartEmpty" Text="Sem dados ainda." Foreground="{StaticResource FaintBrush}"
-                                 FontSize="11" TextWrapping="Wrap" TextAlignment="Center" VerticalAlignment="Center"/>
-                    </Grid>
-                  </Border>
-                  <TextBlock x:Name="HomeChartText" Foreground="{StaticResource FaintBrush}" FontSize="11" Margin="0,4,0,0"/>
-                </StackPanel>
-              </Grid>
-            </Border>
-
-            <!-- O que se passa? (começar pelo problema) -->
-            <Border Style="{StaticResource Card}">
-              <StackPanel>
-                <TextBlock Text="O que se passa?" Style="{StaticResource H2}"/>
-                <TextBlock Style="{StaticResource Muted}" Margin="0,0,0,10" Text="Escolhe o problema: a app leva-te ao sítio certo e começa a verificação."/>
-                <WrapPanel>
-                  <Button Content="🌐  Os jogos dão lag" Tag="lag" Click="Problem_Click" Margin="0,0,8,8"/>
-                  <Button Content="📈  Poucos FPS" Tag="fps" Click="Problem_Click" Margin="0,0,8,8"/>
-                  <Button Content="🐢  O PC está lento" Tag="slow" Click="Problem_Click" Margin="0,0,8,8"/>
-                  <Button Content="💥  Ecrãs azuis ou crashes" Tag="crash" Click="Problem_Click" Margin="0,0,8,8"/>
-                  <Button Content="💾  Falta espaço" Tag="space" Click="Problem_Click" Margin="0,0,8,8"/>
-                </WrapPanel>
-              </StackPanel>
-            </Border>
-
-            <!-- O que fazer agora -->
-            <DockPanel Margin="2,6,0,8">
-              <Button DockPanel.Dock="Right" Content="Ver tudo no Diagnóstico →" Click="HomeGoDiag_Click" Padding="10,4" Margin="0"/>
-              <TextBlock Text="O que fazer agora" Style="{StaticResource H2}" Margin="0" VerticalAlignment="Center"/>
-            </DockPanel>
-            <TextBlock x:Name="HomeTodoEmpty" Text="✓ Nada urgente. O PC está bem!" Foreground="{StaticResource OkBrush}" Margin="2,0,0,14" Visibility="Collapsed"/>
-            <ItemsControl x:Name="HomeTodo" Margin="0,0,0,8">
-              <ItemsControl.ItemTemplate>
-                <DataTemplate>
-                  <Border Style="{StaticResource Card}" Padding="14,12" Margin="0,0,0,8">
-                    <Grid>
-                      <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="6"/>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="Auto"/>
-                      </Grid.ColumnDefinitions>
-                      <Border Background="{Binding Brush}" CornerRadius="3"/>
-                      <StackPanel Grid.Column="1" Margin="14,0,12,0" VerticalAlignment="Center">
-                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="14" TextWrapping="Wrap"/>
-                        
-                        <TextBlock Text="{Binding Finding.Message}" Foreground="{StaticResource AccentBrush}" FontSize="12" TextWrapping="Wrap"
-                                   Visibility="{Binding Finding.HasMessage, Converter={StaticResource BoolToVis}}"/>
-                      </StackPanel>
-                      <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                        <ItemsControl ItemsSource="{Binding TopActions}">
-                          <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate>
-                          </ItemsControl.ItemsPanel>
-                          <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                              <Button Content="{Binding Label}" Click="FixAction_Click" Style="{StaticResource PrimaryButton}" Padding="10,5" Margin="0,0,6,0"/>
-                            </DataTemplate>
-                          </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                        <Button Content="{Binding GoLabel}" Click="HomeTodoGo_Click" Padding="10,5" Margin="0"/>
-                      </StackPanel>
-                    </Grid>
-                  </Border>
-                </DataTemplate>
-              </ItemsControl.ItemTemplate>
-            </ItemsControl>
+              </Border>
+            </Grid>
 
             <!-- Antes e depois -->
             <Border Style="{StaticResource Card}">
@@ -274,38 +453,6 @@
               </StackPanel>
             </Border>
 
-            <!-- Atalhos -->
-            <TextBlock Text="Atalhos" Style="{StaticResource H2}" Margin="2,6,0,8"/>
-            <UniformGrid Columns="4" Margin="0,0,-12,0">
-              <Button Click="HomeShortcut_Click" Tag="gaming" Margin="0,0,12,12" Padding="14,14">
-                <StackPanel HorizontalAlignment="Center" TextBlock.TextAlignment="Center">
-                  <TextBlock Text="🎮" FontSize="22" HorizontalAlignment="Center"/>
-                  <TextBlock Text="Otimizar para jogos" FontWeight="SemiBold" Margin="0,6,0,0"/>
-                  <TextBlock Text="Perfil Gaming" Foreground="{StaticResource FaintBrush}" FontSize="11.5"/>
-                </StackPanel>
-              </Button>
-              <Button Click="HomeShortcut_Click" Tag="cleanup" Margin="0,0,12,12" Padding="14,14">
-                <StackPanel HorizontalAlignment="Center" TextBlock.TextAlignment="Center">
-                  <TextBlock Text="🧹" FontSize="22" HorizontalAlignment="Center"/>
-                  <TextBlock Text="Libertar espaço" FontWeight="SemiBold" Margin="0,6,0,0"/>
-                  <TextBlock Text="Limpeza rápida" Foreground="{StaticResource FaintBrush}" FontSize="11.5"/>
-                </StackPanel>
-              </Button>
-              <Button Click="HomeShortcut_Click" Tag="drivers" Margin="0,0,12,12" Padding="14,14">
-                <StackPanel HorizontalAlignment="Center" TextBlock.TextAlignment="Center">
-                  <TextBlock Text="🔧" FontSize="22" HorizontalAlignment="Center"/>
-                  <TextBlock Text="Atualizar drivers" FontWeight="SemiBold" Margin="0,6,0,0"/>
-                  <TextBlock Text="Fontes oficiais" Foreground="{StaticResource FaintBrush}" FontSize="11.5"/>
-                </StackPanel>
-              </Button>
-              <Button Click="HomeShortcut_Click" Tag="ram" Margin="0,0,12,12" Padding="14,14">
-                <StackPanel HorizontalAlignment="Center" TextBlock.TextAlignment="Center">
-                  <TextBlock Text="🧠" FontSize="22" HorizontalAlignment="Center"/>
-                  <TextBlock Text="Testar a RAM" FontWeight="SemiBold" Margin="0,6,0,0"/>
-                  <TextBlock Text="Sem reiniciar" Foreground="{StaticResource FaintBrush}" FontSize="11.5"/>
-                </StackPanel>
-              </Button>
-            </UniformGrid>
           </StackPanel>
         </ScrollViewer>
       </TabItem>
@@ -349,7 +496,7 @@
                 <DockPanel Margin="0,0,0,6">
                   <ComboBox x:Name="RecHistory" DockPanel.Dock="Right" Width="210" SelectionChanged="RecHistory_Changed"/>
                   <WrapPanel VerticalAlignment="Center">
-                    <TextBlock Text="━ CPU  " Foreground="#F2F2F2" FontSize="12"/>
+                    <TextBlock Text="━ CPU  " Foreground="#2878FF" FontSize="12"/>
                     <TextBlock Text="━ Disco  " Foreground="#FFB020" FontSize="12"/>
                     <TextBlock Text="━ GPU  " Foreground="#3DD68C" FontSize="12"/>
                     <TextBlock Text="━ Ping" Foreground="#4FC3F7" FontSize="12"/>
@@ -488,7 +635,7 @@
                 <ControlTemplate TargetType="ToggleButton">
                   <Border x:Name="b" CornerRadius="10" Padding="10,8" Background="{StaticResource CardBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="1">
                     <DockPanel>
-                      <Border x:Name="mono" DockPanel.Dock="Left" Width="30" Height="30" CornerRadius="8" Background="#232326" Margin="0,0,10,0">
+                      <Border x:Name="mono" DockPanel.Dock="Left" Width="30" Height="30" CornerRadius="8" Background="#18202E" Margin="0,0,10,0">
                         <Grid>
                           <TextBlock x:Name="monoText" Text="{Binding Initial}" FontWeight="SemiBold" FontSize="13" Foreground="{StaticResource MutedBrush}"
                                      HorizontalAlignment="Center" VerticalAlignment="Center"/>
@@ -1629,7 +1776,7 @@
             </Border>
 
             <!-- Estabilizador -->
-            <Border Style="{StaticResource Card}" BorderBrush="#2E2E33">
+            <Border Style="{StaticResource Card}" BorderBrush="#202A3A">
               <StackPanel>
                 <DockPanel>
                   <Border DockPanel.Dock="Right" x:Name="XmpBadge" Style="{StaticResource Badge}" Padding="10,3" Margin="0">
@@ -1739,7 +1886,7 @@
           <StackPanel Margin="0,0,16,16">
 
             <!-- Modo jogo -->
-            <Border Style="{StaticResource Card}" BorderBrush="#2E2E33">
+            <Border Style="{StaticResource Card}" BorderBrush="#202A3A">
               <StackPanel>
                 <DockPanel>
                   <Border DockPanel.Dock="Right" Style="{StaticResource Badge}" Padding="10,3" Margin="0">
@@ -1863,7 +2010,7 @@
               </DockPanel>
             </Border>
 
-            <Border Style="{StaticResource Card}" BorderBrush="#2E2E33">
+            <Border Style="{StaticResource Card}" BorderBrush="#202A3A">
               <StackPanel>
                 <DockPanel>
                   <Border DockPanel.Dock="Right" x:Name="WatchBadge" Style="{StaticResource Badge}" Padding="10,3" Margin="0">
@@ -1921,19 +2068,19 @@
                   <TextBlock x:Name="NetStatus" VerticalAlignment="Center" Style="{StaticResource Muted}"/>
                 </WrapPanel>
                 <UniformGrid Columns="3" Margin="0,12,0,0">
-                  <Border Style="{StaticResource Card}" Background="#141416" Margin="0,0,8,0">
+                  <Border Style="{StaticResource Card}" Background="#0E131C" Margin="0,0,8,0">
                     <StackPanel>
                       <TextBlock x:Name="RouterLabel" Text="🏠 Router" Style="{StaticResource Muted}"/>
                       <TextBlock x:Name="RouterStat" Text="—" FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap"/>
                     </StackPanel>
                   </Border>
-                  <Border Style="{StaticResource Card}" Background="#141416" Margin="0,0,8,0">
+                  <Border Style="{StaticResource Card}" Background="#0E131C" Margin="0,0,8,0">
                     <StackPanel>
                       <TextBlock Text="🌍 Internet (Cloudflare)" Style="{StaticResource Muted}"/>
                       <TextBlock x:Name="InternetStat" Text="—" FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap"/>
                     </StackPanel>
                   </Border>
-                  <Border Style="{StaticResource Card}" Background="#141416" Margin="0">
+                  <Border Style="{StaticResource Card}" Background="#0E131C" Margin="0">
                     <StackPanel>
                       <TextBlock x:Name="GameLabel" Text="🎮 Servidor" Style="{StaticResource Muted}" TextTrimming="CharacterEllipsis"/>
                       <TextBlock x:Name="GameStat" Text="—" FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap"/>
@@ -2093,7 +2240,7 @@
                            Text="Cada jogo fica gravado do início ao fim. No fim vês onde os FPS ou o ping caíram e porquê. Desliga nas Definições › Modo jogo."/>
                 <StackPanel x:Name="ReplayResult" Visibility="Collapsed">
                   <WrapPanel Margin="0,0,0,6">
-                    <TextBlock Text="━ FPS  " Foreground="#F2F2F2" FontSize="12"/>
+                    <TextBlock Text="━ FPS  " Foreground="#2878FF" FontSize="12"/>
                     <TextBlock Text="━ Ping  " Foreground="#4FC3F7" FontSize="12"/>
                     <TextBlock Text="━ CPU  " Foreground="#FFB020" FontSize="12"/>
                     <TextBlock Text="┃ Queda" Foreground="#FF5C5C" FontSize="12"/>
@@ -2194,7 +2341,7 @@
 
           <!-- O que mudou? crashes, drivers, atualizações, programas e alterações do Rigwise numa linha do tempo -->
           <DockPanel x:Name="TimelinePanel" Visibility="Collapsed">
-            <Border x:Name="SuspectsCard" DockPanel.Dock="Top" Style="{StaticResource Card}" BorderBrush="#2E2E33" Visibility="Collapsed">
+            <Border x:Name="SuspectsCard" DockPanel.Dock="Top" Style="{StaticResource Card}" BorderBrush="#202A3A" Visibility="Collapsed">
               <StackPanel>
                 <TextBlock Text="🔎  Vale a pena investigar" Style="{StaticResource H2}"/>
                 <TextBlock Style="{StaticResource Muted}" FontSize="12" Margin="0,0,0,8"
@@ -2436,5 +2583,6 @@
         </ScrollViewer>
       </TabItem>
     </TabControl>
+    </Grid>
   </Grid>
 </Window>

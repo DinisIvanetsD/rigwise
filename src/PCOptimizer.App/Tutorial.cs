@@ -29,7 +29,7 @@ public sealed class Tutorial
     readonly MainWindow _win;
     readonly Panel _nav;
     readonly Func<string, bool> _open;
-    readonly Popup _popup = new() { StaysOpen = true, AllowsTransparency = true, Placement = PlacementMode.Bottom, VerticalOffset = 6 };
+    readonly Popup _popup = new() { StaysOpen = true, AllowsTransparency = true, Placement = PlacementMode.Right, HorizontalOffset = 8 };
     readonly TextBlock _title = new() { FontSize = 15, FontWeight = FontWeights.SemiBold };
     readonly TextBlock _text = new() { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 12) };
     readonly TextBlock _count = new() { VerticalAlignment = VerticalAlignment.Center };

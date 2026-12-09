@@ -79,6 +79,7 @@ public partial class MainWindow : Window
         _monitor.Updated += s => Dispatcher.BeginInvoke(() => OnMonitorUpdate(s));
         _monitor.Alert += f => Dispatcher.BeginInvoke(() => OnAlert(f));
         _monitor.Start();
+        StartDashboard();
         StartConnectionWatcher();
 
         SetupTray();
@@ -652,6 +653,7 @@ public partial class MainWindow : Window
         SideRamText.Text = $"{s.Memory.LoadPercent}%";
         SideRamBar.Value = s.Memory.LoadPercent;
         SideRamBar.Foreground = RamBar.Foreground;
+        UpdateDashboardLive(s);
 
         _trends.Clear();
         foreach (var t in s.Apps) _trends.Add(t);

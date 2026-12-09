@@ -1,4 +1,4 @@
-﻿using System.ComponentModel;
+using System.ComponentModel;
 using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Windows.Data;
@@ -34,10 +34,10 @@ public static class Palette
 
     public static readonly SolidColorBrush Critical = Make("#FF5C5C");
     public static readonly SolidColorBrush Warning = Make("#FFB020");
-    public static readonly SolidColorBrush Info = Make("#C9C9CE");
+    public static readonly SolidColorBrush Info = Make("#4C8DFF");
     public static readonly SolidColorBrush Ok = Make("#3DD68C");
-    public static readonly SolidColorBrush Muted = Make("#9A9A9F");
-    public static readonly SolidColorBrush Neutral = Make("#2A2A2F");
+    public static readonly SolidColorBrush Muted = Make("#929DB0");
+    public static readonly SolidColorBrush Neutral = Make("#202A3A");
 
     public static SolidColorBrush For(Severity s) => s switch
     {
@@ -45,6 +45,18 @@ public static class Palette
         Severity.Warning => Warning,
         Severity.Info => Info,
         _ => Ok,
+    };
+
+    // fundo translúcido da mesma cor (as etiquetas de estado dos cartões do Início)
+    static SolidColorBrush Tint(SolidColorBrush b) { var t = new SolidColorBrush(Color.FromArgb(0x26, b.Color.R, b.Color.G, b.Color.B)); t.Freeze(); return t; }
+    static readonly SolidColorBrush CriticalSoft = Tint(Critical), WarningSoft = Tint(Warning), InfoSoft = Tint(Info), OkSoft = Tint(Ok);
+
+    public static SolidColorBrush Soft(Severity s) => s switch
+    {
+        Severity.Critical => CriticalSoft,
+        Severity.Warning => WarningSoft,
+        Severity.Info => InfoSoft,
+        _ => OkSoft,
     };
 }
 

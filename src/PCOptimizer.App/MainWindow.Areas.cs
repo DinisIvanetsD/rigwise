@@ -4,7 +4,7 @@ using System.Windows.Controls;
 namespace PCOptimizer.App;
 
 /// <summary>
-/// O menu tem 6 áreas; cada área junta as abas de um assunto e mostra-as como separadores ao lado do menu.
+/// O menu lateral tem 11 áreas; cada área junta as abas de um assunto e mostra-as como separadores ao lado do menu.
 /// As abas continuam a ser as mesmas: só muda a forma de lá chegar.
 /// </summary>
 public partial class MainWindow
@@ -12,14 +12,19 @@ public partial class MainWindow
     public static readonly (string Key, string[] Tabs)[] Areas =
     {
         ("home", new[] { "HomeTab" }),
-        ("fix", new[] { "DiagTab", "OptimizeTab", "DriversTab" }),
-        ("games", new[] { "NetworkTab", "FpsTab" }),
-        ("clean", new[] { "StorageTab", "StartupTab", "AppsTab" }),
-        ("system", new[] { "ComponentsTab", "MonitorTab", "RamTab" }),
+        ("pc", new[] { "ComponentsTab", "MonitorTab" }),
+        ("games", new[] { "FpsTab" }),
+        ("analyze", new[] { "DiagTab" }),
+        ("optimize", new[] { "OptimizeTab", "StartupTab", "AppsTab" }),
+        ("health", new[] { "RamTab" }),
+        ("storage", new[] { "StorageTab" }),
+        ("network", new[] { "NetworkTab" }),
+        ("drivers", new[] { "DriversTab" }),
         ("history", new[] { "HistoryTab" }),
+        ("settings", new[] { "SettingsTab" }),
     };
 
-    /// <summary>A área de uma aba (null para as Definições, que abrem pela engrenagem).</summary>
+    /// <summary>A área de uma aba.</summary>
     public static string? AreaOf(string? tab) => Areas.FirstOrDefault(a => a.Tabs.Contains(tab)).Key;
 
     /// <summary>A última aba aberta em cada área: voltar a uma área abre onde se estava.</summary>

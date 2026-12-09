@@ -62,6 +62,7 @@ public partial class MainWindow
         HomeTodo.ItemsSource = problems.Take(4).Select(f => new TodoVm(f)).ToList();
         HomeTodoEmpty.Visibility = problems.Count == 0 && _lastScan != null ? Visibility.Visible : Visibility.Collapsed;
 
+        RefreshHeader(problems.Count);
         DrawHealthChart();
         RefreshCompare();
     }
@@ -219,6 +220,16 @@ public partial class MainWindow
     {
         switch ((sender as Button)?.Tag as string)
         {
+            case "scan":
+                Tabs.SelectedItem = DiagTab;
+                _ = RunScanAsync();
+                break;
+            case "fps":
+                Tabs.SelectedItem = FpsTab;
+                break;
+            case "history":
+                Tabs.SelectedItem = HistoryTab;
+                break;
             case "gaming":
                 Tabs.SelectedItem = OptimizeTab;
                 ProfileList.SelectedItem = _profiles.FirstOrDefault(p => p.Profile.Id == "gaming") ?? _profiles.FirstOrDefault();

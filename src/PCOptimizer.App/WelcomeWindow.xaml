@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Bem-vindo ao Rigwise" Width="620" SizeToContent="Height" ResizeMode="NoResize"
         Background="{StaticResource BgBrush}" Foreground="{StaticResource TextBrush}"
-        FontFamily="Segoe UI" FontSize="13" WindowStartupLocation="CenterOwner" Icon="/app.ico">
+        FontFamily="Inter, Segoe UI Variable Text, Segoe UI" FontSize="13" WindowStartupLocation="CenterOwner" Icon="/app.ico">
   <StackPanel x:Name="Root" Margin="28,24,28,22">
     <StackPanel Orientation="Horizontal">
       <Image Source="/logo.png" Width="44" Height="44" RenderOptions.BitmapScalingMode="HighQuality"/>
