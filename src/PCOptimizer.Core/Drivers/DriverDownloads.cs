@@ -227,7 +227,7 @@ public static class DriverDownloads
         {
             MatchKey = gpu.Device, Source = "NVIDIA (oficial)", Title = $"{a.GetProperty("Name").GetString()} {latestText}",
             Version = latestText, Date = date, SizeBytes = size, Kind = OfferKind.Installer, Url = download,
-            Signer = "NVIDIA", SilentArgs = "-s -noreboot -noeula",
+            Signer = "NVIDIA Corporation", SilentArgs = "-s -noreboot -noeula",
         };
     }
 
@@ -269,7 +269,7 @@ public static class DriverDownloads
         return new DriverOffer
         {
             MatchKey = "chipset", Source = "AMD (oficial)", Title = $"AMD Chipset Software {latest} ({chip})", Version = latest,
-            Kind = OfferKind.Installer, Url = "https://" + m.Value, Referer = "https://www.amd.com/", Signer = "Advanced Micro Devices",
+            Kind = OfferKind.Installer, Url = "https://" + m.Value, Referer = "https://www.amd.com/", Signer = "Advanced Micro Devices, Inc.",
             SilentArgs = "/S",
         };
     }
@@ -385,13 +385,30 @@ public static class DriverDownloads
         return (false, false, Loc.T("O Windows recusou o driver: ") + Shell.CleanError(r));
     }
 
+    /// <summary>
+    /// A organização (O=) do certificado é exatamente a do fabricante. Ignora maiúsculas, aspas, vírgulas e pontos,
+    /// para "Advanced Micro Devices, Inc." e "Advanced Micro Devices INC." contarem como iguais.
+    /// </summary>
+    public static bool SignerMatches(string subject, string signer)
+    {
+        static string Norm(string s) => Regex.Replace(Regex.Replace(s, @"[""\.,]", ""), @"\s+", " ").Trim().ToUpperInvariant();
+        // o Windows lê o nome (com aspas e vírgulas dentro de valores): um CN="x, O=NVIDIA Corporation" não engana
+        try
+        {
+            var orgs = new System.Security.Cryptography.X509Certificates.X500DistinguishedName(subject).EnumerateRelativeDistinguishedNames()
+                .Where(r => !r.HasMultipleElements && r.GetSingleElementType().Value == "2.5.4.10").Select(r => r.GetSingleElementValue() ?? "").ToList();
+            return orgs.Count == 1 && Norm(orgs[0]) == Norm(signer);
+        }
+        catch (System.Security.Cryptography.CryptographicException) { return false; }
+    }
+
     /// <summary>Confirma a assinatura digital do fabricante e corre o instalador em silêncio.</summary>
     static async Task<(bool, bool, string)> RunInstallerAsync(string exe, DriverOffer offer, IProgress<(double Percent, string Text)> progress)
     {
         var sig = await Shell.PowerShellAsync(
             $"$s=Get-AuthenticodeSignature -LiteralPath {Shell.Quote(exe)};\"$($s.Status)|$($s.SignerCertificate.Subject)\"", 120_000);
         var parts = sig.StdOut.Trim().Split('|', 2);
-        if (parts.Length < 2 || parts[0] != "Valid" || (offer.Signer != null && !Is(parts[1], offer.Signer)))
+        if (parts.Length < 2 || parts[0] != "Valid" || (offer.Signer != null && !SignerMatches(parts[1], offer.Signer)))
             return (false, false, Loc.T($"⚠ O ficheiro não tem a assinatura digital esperada ({offer.Signer}). Não foi instalado, por segurança."));
 
         static bool Done(int code) => code is 0 or 1 or 3010 or 1641;

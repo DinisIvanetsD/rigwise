@@ -229,7 +229,7 @@ public static class GameSession
                 {
                     using var k = Microsoft.Win32.Registry.LocalMachine.CreateSubKey(PauseKey);
                     foreach (var v in PauseValues)
-                        if (s.PreviousPause.GetValueOrDefault(v) is string old) k.SetValue(v, old);
+                        if (s.PreviousPause.GetValueOrDefault(v) is string old && IsSafePauseValue(old)) k.SetValue(v, old);
                         else k.DeleteValue(v, false);
                 }
                 catch { }
@@ -238,11 +238,16 @@ public static class GameSession
                 await Shell.PowerShellAsync($"Start-Service {svc} -ErrorAction SilentlyContinue");
         }
 
-        foreach (var app in s.ClosedApps.Where(File.Exists))
+        // o game-session.json é editável sem admin: só reabre as apps de sincronização conhecidas,
+        // e como administrador abre-as pelo explorer (sem admin), nunca um exe arbitrário elevado
+        foreach (var app in s.ClosedApps.Where(IsSyncApp))
             try
             {
                 var args = Path.GetFileNameWithoutExtension(app).Equals("OneDrive", StringComparison.OrdinalIgnoreCase) ? "/background" : "";
-                Process.Start(new ProcessStartInfo(app, args) { UseShellExecute = true })?.Dispose();
+                var psi = Admin.IsElevated
+                    ? new ProcessStartInfo("explorer.exe", $"\"{app}\"") { UseShellExecute = false }
+                    : new ProcessStartInfo(app, args) { UseShellExecute = true };
+                Process.Start(psi)?.Dispose();
             }
             catch { }
 
@@ -256,6 +261,14 @@ public static class GameSession
         }
         try { File.Delete(StateFile); } catch { }
     }
+
+    public static bool IsSyncApp(string path) =>
+        Path.IsPathFullyQualified(path) && !path.Contains('"') && path.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) &&
+        SyncApps.Any(a => Path.GetFileNameWithoutExtension(path).Equals(a.Process, StringComparison.OrdinalIgnoreCase)) && File.Exists(path);
+
+    /// <summary>Valor de pausa do Windows Update vindo do ficheiro: só datas, e no máximo as 5 semanas que o Windows permite.</summary>
+    public static bool IsSafePauseValue(string value) =>
+        DateTime.TryParse(value, null, System.Globalization.DateTimeStyles.RoundtripKind, out var d) && d.ToUniversalTime() <= DateTime.UtcNow.AddDays(35);
 
     public static bool IsRunning(string exe)
     {

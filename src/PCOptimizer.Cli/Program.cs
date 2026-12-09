@@ -399,8 +399,36 @@ switch (cmd)
         break;
     }
 
+    case "recover":
+    {
+        // recover <C:> [--deep] [--no-bin] [--no-shadow] [--limit N] [--match texto] [--out pasta] [--keep-folders]
+        // Procura ficheiros apagados (só lê o disco). Com --out copia os que tiverem "texto" no nome para essa pasta.
+        string? Opt(string name) { var i = Array.IndexOf(args, name); return i >= 0 ? args.ElementAtOrDefault(i + 1) : null; }
+        var drive = args.ElementAtOrDefault(1) is { } d1 && !d1.StartsWith("--") ? d1 : "C:";
+        var options = new PCOptimizer.Core.Recovery.ScanOptions(!args.Contains("--no-bin"), !args.Contains("--no-shadow"), true, args.Contains("--deep"));
+        if (args.Contains("--trace")) PCOptimizer.Core.Recovery.RecoveryTrace.Log = m => Console.WriteLine("  [trace] " + m);
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        var session = await PCOptimizer.Core.Recovery.FileRecovery.ScanAsync(drive, options, new Progress<string>(m => Console.Error.WriteLine(m)), CancellationToken.None);
+        var shown = session.Files.AsEnumerable();
+        if (Opt("--match") is { } match) shown = shown.Where(f => f.Name.Contains(match, StringComparison.OrdinalIgnoreCase));
+        var list = shown.ToList();
+        Console.WriteLine($"{drive}: {session.Files.Count} apagados em {sw.Elapsed.TotalSeconds:N1} s · {session.Skipped} não suportados · {session.ShadowCopies} cópias de sombra · administrador: {Admin.IsElevated}");
+        foreach (var g in session.Files.GroupBy(f => (f.Source, f.State)).OrderBy(g => g.Key.Source)) Console.WriteLine($"  {g.Key.Source,-10} {g.Key.State,-11} {g.Count()}");
+        foreach (var n in session.Notes) Console.WriteLine($"  nota: {n}");
+        foreach (var f in list.Take(int.Parse(Opt("--limit") ?? "25")))
+            Console.WriteLine($"  [{f.Relevance,4}] {f.State,-11} {SystemInfo.FormatBytes(f.Size),9}  {f.Folder.TrimEnd('\\')}\\{f.Name}  ({f.Source}){(f.Runs.Count > 0 ? $" lcn {f.Runs[0].Lcn}" : "")}");
+        if (Opt("--out") is { } outDir)
+        {
+            var picked = list.Where(f => f.CanRecover).ToList();
+            var report = await PCOptimizer.Core.Recovery.FileRecovery.RecoverAsync(session, picked, outDir, args.Contains("--keep-folders"), new Progress<string>(m => Console.Error.WriteLine(m)), CancellationToken.None);
+            foreach (var path in report.Recovered) Console.WriteLine($"RECUPERADO {path}");
+            Console.WriteLine($"{report.Recovered.Count} recuperados · {report.Verified} com estrutura completa · {report.Damaged} estragados · {report.Failed} falharam");
+        }
+        break;
+    }
+
     default:
-        Console.WriteLine("Comandos: diag | tweaks | startup | net [host] | dns | bloat | leak | monitor [segundos] | drivers | driver-offers | crashes | metrics | report | maintenance");
+        Console.WriteLine("Comandos: diag | tweaks | startup | net [host] | dns | bloat | leak | monitor [segundos] | drivers | driver-offers | crashes | metrics | report | maintenance | recover <C:>");
         Console.WriteLine($"Administrador: {(Admin.IsElevated ? "sim" : "não")}");
         break;
 }

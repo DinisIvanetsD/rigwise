@@ -92,7 +92,7 @@ public partial class MainWindow
         else if (tab == StorageTab) await LoadDrivesAsync();
         else if (tab == AppsTab) await Task.WhenAll(RefreshInstalledAppsAsync(), RefreshBloatAsync());
         else if (tab == NetworkTab) { await RefreshQosAsync(); RefreshSyncStatus(); }
-        else if (tab == FpsTab) RefreshFpsCard();
+        else if (tab == FpsTab) { RefreshFpsCard(); LoadReplays(); }
         else if (tab == ComponentsTab) await LoadComponentsAsync();
     }
 

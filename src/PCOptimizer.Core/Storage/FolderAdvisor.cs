@@ -321,7 +321,7 @@ public sealed class FolderAdvisor
     [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
     static extern int SHFileOperation(ref SHFILEOPSTRUCT op);
 
-    static bool SendToRecycleBin(string path)
+    internal static bool SendToRecycleBin(string path)
     {
         const uint foDelete = 3;
         const ushort allowUndo = 0x40, noConfirmation = 0x10, noErrorUi = 0x400, silent = 0x4;

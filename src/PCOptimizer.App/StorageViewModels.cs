@@ -27,6 +27,12 @@ public sealed class DriveVm : Observable
     public bool Busy { get => _busy; set { Set(ref _busy, value); Raise(nameof(CanOptimize)); } }
     public string Message { get => _message; set { Set(ref _message, value); Raise(nameof(HasMessage)); } }
     public bool HasMessage => Message.Length > 0;
+
+    string _healthText = "", _healthTip = "";
+    System.Windows.Media.SolidColorBrush _healthBrush = Palette.Muted;
+    public string HealthText { get => _healthText; set => Set(ref _healthText, value); }
+    public string HealthTip { get => _healthTip; set => Set(ref _healthTip, value); }
+    public System.Windows.Media.SolidColorBrush HealthBrush { get => _healthBrush; set => Set(ref _healthBrush, value); }
     public string Title => $"{Drive.Letter}  {Drive.Label}";
     public string Media => string.IsNullOrEmpty(Drive.Model) ? Drive.Media : $"{Drive.Media} · {Drive.Model}";
     public double Percent => Drive.UsedPercent;

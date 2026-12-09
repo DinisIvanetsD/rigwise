@@ -109,7 +109,64 @@ public static class QuickCleanup
             Measure = () => Directory.Exists(Path.Combine(SystemRoot, "Windows.old")) ? StorageDrives.FolderSize(Path.Combine(SystemRoot, "Windows.old")) : 0,
             Open = Tools.DiskCleanup, OpenLabel = Loc.T("Abrir Limpeza de Disco"),
         },
+        new CleanupItem
+        {
+            Icon = "🕘", Name = Loc.T("Pontos de restauro antigos"),
+            Description = Loc.T("Cópias do Windows de pontos anteriores. Ficam só com o mais recente. Também servem para recuperar ficheiros apagados (separador Recuperar ficheiros)."),
+            Measure = RestorePointBytes,
+            Clean = KeepNewestRestorePoint, CleanLabel = Loc.T("Manter só o mais recente"), NeedsAdmin = true,
+            ConfirmText = Loc.T("Apagar os pontos de restauro antigos e ficar só com o mais recente? Deixas de poder voltar atrás para os pontos apagados."),
+        },
+        new CleanupItem
+        {
+            Icon = "🔒", Name = Loc.T("Apagar o espaço livre em segurança"),
+            Description = Loc.T("Sobrescreve o espaço livre do disco C: para que os ficheiros já apagados não se recuperem (nem com esta app). Demora horas. Só vale a pena num HDD que vais vender ou emprestar: num SSD o TRIM já faz isto."),
+            Measure = () => new DriveInfo(SystemRoot).AvailableFreeSpace,
+            Clean = WipeFreeSpace, CleanLabel = Loc.T("Sobrescrever"), NeedsAdmin = true,
+            ConfirmText = Loc.T("Sobrescrever o espaço livre do disco C:? Vai demorar horas e o PC fica mais lento. Depois NÃO será possível recuperar ficheiros já apagados. Podes continuar a usar o PC enquanto corre."),
+        },
     };
+
+    /// <summary>Espaço que as cópias de sombra (pontos de restauro) ocupam no disco do sistema.</summary>
+    static long? RestorePointBytes()
+    {
+        long total = 0;
+        var found = false;
+        Wmi.Each("SELECT UsedSpace, Volume FROM Win32_ShadowStorage", o => { total += Convert.ToInt64(o["UsedSpace"] ?? 0); found = true; });
+        return found ? total : 0;
+    }
+
+    /// <summary>Apaga os pontos de restauro do disco do sistema, do mais antigo para o mais novo, até ficar um.</summary>
+    static async Task<string> KeepNewestRestorePoint()
+    {
+        Simulation.Guard(Loc.T("apagar os pontos de restauro antigos"));
+        var drive = SystemRoot[..2];
+        var removed = 0;
+        for (var guard = 0; guard < 100 && CountRestorePoints() > 1; guard++)
+        {
+            var r = await Shell.RunAsync("vssadmin", $"delete shadows /for={drive} /oldest /quiet", 120_000);
+            if (!r.Ok) return Loc.T("Erro: ") + Shell.CleanError(r);
+            removed++;
+        }
+        History.ChangeLog.Record(History.ChangeKind.Cleanup, Loc.T("Pontos de restauro antigos apagados"), Loc.T($"{removed} apagados"));
+        return removed == 0 ? Loc.T("Só havia um ponto de restauro.") : Loc.T($"✓ {removed} pontos de restauro antigos apagados.");
+    }
+
+    static int CountRestorePoints()
+    {
+        var n = 0;
+        Wmi.Each("SELECT ID FROM Win32_ShadowCopy", _ => n++);
+        return n;
+    }
+
+    /// <summary>"cipher /w" sobrescreve o espaço livre três vezes. Só toca em espaço livre, nunca em ficheiros.</summary>
+    static async Task<string> WipeFreeSpace()
+    {
+        Simulation.Guard(Loc.T("sobrescrever o espaço livre do disco C:"));
+        var r = await Shell.RunAsync("cipher", $"/w:{SystemRoot[..2]}", 12 * 60 * 60_000);
+        History.ChangeLog.Record(History.ChangeKind.Cleanup, Loc.T("Espaço livre sobrescrito em segurança"), SystemRoot);
+        return r.Ok ? Loc.T("✓ Espaço livre sobrescrito.") : Loc.T("Erro: ") + Shell.CleanError(r);
+    }
 
     static string Downloads => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
     static string NvidiaDownloader => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), @"NVIDIA Corporation\Downloader");

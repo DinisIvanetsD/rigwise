@@ -1,5 +1,6 @@
 using PCOptimizer.Core.History;
 using PCOptimizer.Core.Optimization;
+using PCOptimizer.Core.Recovery;
 using PCOptimizer.Core.Storage;
 using PCOptimizer.Core.Util;
 using Xunit;
@@ -38,6 +39,28 @@ public class SimulationTests : IDisposable
     {
         var tweak = TweakCatalog.Profiles.SelectMany(p => p.Tweaks).First();
         await Assert.ThrowsAsync<SimulatedException>(() => TweakEngine.ApplyAsync(tweak));
+    }
+
+    [Fact]
+    public async Task Recuperar_ficheiros_nao_escreve_nada()
+    {
+        var other = Path.GetPathRoot(_dir)![0] == 'Z' ? "Y" : "Z";
+        await Assert.ThrowsAsync<SimulatedException>(() => FileRecovery.RecoverAsync(new RecoverySession(other), [], _dir, false, null, default));
+        Assert.Single(Directory.GetFiles(_dir));
+    }
+
+    [Fact]
+    public void Copia_de_seguranca_e_ferramentas_de_disco_nao_escrevem_nada()
+    {
+        var src = Path.Combine(_dir, "src");
+        Directory.CreateDirectory(src);
+        File.WriteAllText(Path.Combine(src, "a.txt"), "x");
+        var dst = Path.Combine(_dir, "dst");
+        Assert.Throws<SimulatedException>(() => Backup.Run([src], dst));
+        Assert.False(Directory.Exists(dst));
+        Assert.Throws<SimulatedException>(() => DiskSpeed.Run(Path.Combine(_dir, "speed"), 4));
+        Assert.Throws<SimulatedException>(() => DuplicateFinder.RecycleFiles([new FoundFile(Path.Combine(src, "a.txt"), 1, DateTime.Now)]));
+        Assert.True(File.Exists(Path.Combine(src, "a.txt")));
     }
 
     [Fact]

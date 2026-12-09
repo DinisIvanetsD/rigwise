@@ -25,6 +25,15 @@ public static class StartupManager
 {
     const string Approved = @"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\";
 
+    static readonly string[] ApprovedKeys =
+    {
+        @"HKCU\" + Approved + "Run", @"HKLM\" + Approved + "Run", @"HKLM\" + Approved + "Run32",
+        @"HKCU\" + Approved + "StartupFolder", @"HKLM\" + Approved + "StartupFolder",
+    };
+
+    /// <summary>O Desfazer lê a chave do history.json (editável sem admin): só se escreve nas chaves StartupApproved.</summary>
+    public static bool IsApprovedKey(string key) => ApprovedKeys.Contains(key, StringComparer.OrdinalIgnoreCase);
+
     public static List<StartupItem> List()
     {
         var items = new List<StartupItem>();
@@ -39,6 +48,7 @@ public static class StartupManager
     public static void SetEnabled(StartupItem item, bool enabled, bool record = true)
     {
         Simulation.Guard(Loc.T($"{(enabled ? "ativar" : "desativar")} \"{item.Name}\" no arranque do Windows"));
+        if (!IsApprovedKey(item.ApprovedKey)) throw new InvalidOperationException(Loc.T("Entrada de arranque inválida."));
         if (item.RequiresAdmin) Admin.Require();
         var before = item.Enabled;
         var data = new byte[12];

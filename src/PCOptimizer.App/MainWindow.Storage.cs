@@ -31,7 +31,12 @@ public partial class MainWindow
     {
         _drives = await StorageDrives.ListAsync();
         var trim = _drives.Any(StorageDrives.IsSsd) ? await StorageDrives.TrimEnabledAsync() : null;
-        DrivesList.ItemsSource = _drives.Select(d => new DriveVm(d, trim)).ToList();
+        _trimOn = trim;
+        LoadRecoverDrives();
+        LoadDupesWhere();
+        var vms = _drives.Select(d => new DriveVm(d, trim)).ToList();
+        DrivesList.ItemsSource = vms;
+        _ = LoadHealthAsync(vms);
 
         AppDriveCombo.ItemsSource = new[] { Loc.T("Todos os discos") }.Concat(_drives.Select(d => $"{d.Letter} ({d.Media})")).ToList();
         AppDriveCombo.SelectedIndex = 0;
@@ -319,6 +324,8 @@ public partial class MainWindow
         AppsPanel.Visibility = SegApps.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         FoldersPanel.Visibility = SegFolders.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         CleanupPanel.Visibility = SegCleanup.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        RecoverPanel.Visibility = SegRecover.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        DupesPanel.Visibility = SegDupes.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         if (SegCleanup.IsChecked == true && _cleanup.All(c => c.SizeText == "a medir…")) _ = MeasureCleanupAsync();
         // a análise de pastas começa sozinha da primeira vez (no disco do Windows)
         if (SegFolders.IsChecked == true && _scanRoot is null && _folderCts is null && _drives.Count > 0)

@@ -772,7 +772,7 @@ public partial class MainWindow : Window
         if (Tabs.SelectedItem == SettingsTab) { LoadSettingsPage(); UpdateInstallCard(); }
         if (Tabs.SelectedItem == StartupTab) _ = EnsureStartupTabLoadedAsync();
         if (Tabs.SelectedItem == NetworkTab) _ = EnsureNetworkTabLoadedAsync();
-        if (Tabs.SelectedItem == FpsTab) RefreshFpsCard();
+        if (Tabs.SelectedItem == FpsTab) { RefreshFpsCard(); if (ReplayList.ItemsSource is null) LoadReplays(); }
         if (Tabs.SelectedItem == AppsTab) _ = EnsureAppsTabLoadedAsync();
         if (Tabs.SelectedItem == DiagTab && RecHistory.ItemsSource is null) LoadRecordings();
         if (Tabs.SelectedItem == ComponentsTab) _ = EnsureComponentsLoadedAsync();

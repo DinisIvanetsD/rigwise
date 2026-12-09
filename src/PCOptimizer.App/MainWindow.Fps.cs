@@ -61,6 +61,7 @@ public partial class MainWindow
                 if (_fps != cap) return; // frame atrasado de uma captura já parada
                 _lastFrameTick = Environment.TickCount64;
                 _fpsWindow.Add(ms);
+                _replayFps.Add(ms);
                 if (_sessionFrames.Count < MaxSessionFrames) _sessionFrames.Add(ms);
                 _testFrames?.Add(ms);
             }

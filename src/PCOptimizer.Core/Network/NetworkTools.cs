@@ -183,19 +183,29 @@ public static class DnsChanger
             new() { ["k"] = "dns" });
     }
 
+    /// <summary>
+    /// O script que repõe o DNS. Os valores vêm do snapshots.json, que qualquer programa do utilizador pode editar,
+    /// e o script corre como administrador: o índice tem de ser um número e cada servidor um IP.
+    /// </summary>
+    public static string RevertScript(string? ifIndex, string? nameServers)
+    {
+        if (!int.TryParse(ifIndex, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var index))
+            throw new InvalidOperationException(Loc.T("O backup do DNS está estragado. Não foi reposto."));
+        var servers = (nameServers ?? "").Split(new[] { ',', ' ' }, StringSplitOptions.RemoveEmptyEntries);
+        if (servers.Any(x => !System.Net.IPAddress.TryParse(x, out _)))
+            throw new InvalidOperationException(Loc.T("O backup do DNS está estragado. Não foi reposto."));
+        return servers.Length == 0
+            ? $"Set-DnsClientServerAddress -InterfaceIndex {index} -ResetServerAddresses"
+            : $"Set-DnsClientServerAddress -InterfaceIndex {index} -ServerAddresses @({string.Join(',', servers.Select(Shell.Quote))})";
+    }
+
     public static async Task<bool> RevertAsync()
     {
         Simulation.Guard(Loc.T("repor o DNS original"));
         var s = SnapshotStore.Get(SnapKey);
         if (s is null) return false;
         Admin.Require();
-        var index = s.GetValueOrDefault("ifIndex");
-        var ns = s.GetValueOrDefault("nameServer") ?? "";
-        var servers = ns.Split(new[] { ',', ' ' }, StringSplitOptions.RemoveEmptyEntries);
-        var script = servers.Length == 0
-            ? $"Set-DnsClientServerAddress -InterfaceIndex {index} -ResetServerAddresses"
-            : $"Set-DnsClientServerAddress -InterfaceIndex {index} -ServerAddresses @({string.Join(',', servers.Select(Shell.Quote))})";
-        var r = await Shell.PowerShellAsync($"$ErrorActionPreference='Stop'; {script}; Clear-DnsClientCache");
+        var r = await Shell.PowerShellAsync($"$ErrorActionPreference='Stop'; {RevertScript(s.GetValueOrDefault("ifIndex"), s.GetValueOrDefault("nameServer"))}; Clear-DnsClientCache");
         if (!r.Ok) throw new InvalidOperationException(Shell.CleanError(r));
         SnapshotStore.Remove(SnapKey);
         ChangeLog.MarkUndone(UndoKind.Dns, "k", "dns");
@@ -240,6 +250,8 @@ public static class GameQos
     {
         Simulation.Guard(Loc.T($"tirar a prioridade de rede a {exe}"));
         Admin.Require();
+        // o exe vem do changelog (editável): mesma regra que o AddAsync
+        if (!IsValidExe(exe)) throw new ArgumentException(Loc.T("Nome de executável inválido."));
         var r = await Shell.PowerShellAsync(
             $"$ErrorActionPreference='Stop'; Remove-NetQosPolicy -Name {Shell.Quote(Prefix + exe)} -Confirm:$false");
         if (!r.Ok) throw new InvalidOperationException(Shell.CleanError(r));

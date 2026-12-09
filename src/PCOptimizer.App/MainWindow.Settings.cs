@@ -66,7 +66,9 @@ public partial class MainWindow
         SetLanguage.SelectedItem = SetLanguage.Items.OfType<ComboBoxItem>().FirstOrDefault(i => (string)i.Tag == (S.Language ?? "auto"));
         SetGameMode.IsChecked = S.GameMode;
         SetPauseUpdates.IsChecked = S.PauseUpdatesWhilePlaying;
+        SetReplay.IsChecked = S.ReplayEnabled;
         LoadGameSettings();
+        LoadBackupCard();
         SetMaintenanceDays.SelectedItem = SetMaintenanceDays.Items.OfType<ComboBoxItem>()
             .FirstOrDefault(i => (string)i.Tag == S.MaintenanceDays.ToString()) ?? SetMaintenanceDays.Items[2];
         MaintenanceOptions.IsEnabled = S.AutoMaintenance;
@@ -102,6 +104,7 @@ public partial class MainWindow
             S.MaintainDisk = SetMaintainDisk.IsChecked == true;
             S.CheckUpdates = SetCheckUpdates.IsChecked == true;
             S.PauseUpdatesWhilePlaying = SetPauseUpdates.IsChecked == true;
+            S.ReplayEnabled = SetReplay.IsChecked == true;
             if (sender == SetGameMode)
             {
                 S.GameMode = SetGameMode.IsChecked == true;

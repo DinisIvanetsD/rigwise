@@ -29,6 +29,26 @@ public static class RecycleBin
         }
     }
 
+    /// <summary>O que está na Reciclagem de um disco. Com <paramref name="allUsers"/> (precisa de administrador) inclui a de todos os utilizadores.</summary>
+    public static List<Item> ItemsOnDrive(string root, bool allUsers)
+    {
+        var sid = WindowsIdentity.GetCurrent().User?.Value;
+        var bin = Path.Combine(root, "$Recycle.Bin");
+        string[] folders;
+        try { folders = allUsers ? Directory.GetDirectories(bin) : sid is null ? [] : [Path.Combine(bin, sid)]; }
+        catch { return new(); }
+        var items = new List<Item>();
+        foreach (var dir in folders)
+        {
+            string[] infos;
+            try { infos = Directory.GetFiles(dir, "$I*"); }
+            catch { continue; }
+            foreach (var info in infos)
+                if (Parse(info) is { } item) items.Add(item);
+        }
+        return items;
+    }
+
     /// <summary>Formato $I: versão (8), tamanho (8), data FILETIME (8), [v2: nº de caracteres (4)], caminho UTF-16.</summary>
     static Item? Parse(string infoPath)
     {

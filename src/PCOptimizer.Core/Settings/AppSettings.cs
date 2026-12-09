@@ -46,6 +46,8 @@ public sealed class AppSettings
     public List<string> CustomGames { get; set; } = new();
     public bool PauseUpdatesWhilePlaying { get; set; } = true;
     public bool OverlayEnabled { get; set; } = true;
+    /// <summary>Gravar cada jogo para o Replay das sessões (aba FPS). Vale a partir do jogo seguinte.</summary>
+    public bool ReplayEnabled { get; set; } = true;
     public double? OverlayLeft { get; set; }
     public double? OverlayTop { get; set; }
     /// <summary>Quando a medição de FPS foi ativada (utilizador no grupo "Performance Log Users"); null = não ativada.</summary>
@@ -57,6 +59,11 @@ public sealed class AppSettings
     public bool CheckUpdates { get; set; } = true;
     public DateTime? LastUpdateCheck { get; set; }
     public string? SkippedVersion { get; set; }
+
+    // cópia de segurança (Definições)
+    public List<string> BackupFolders { get; set; } = new();
+    public string? BackupDestination { get; set; }
+    public DateTime? LastBackup { get; set; }
 
     // ------------------------------------------------------------------
 

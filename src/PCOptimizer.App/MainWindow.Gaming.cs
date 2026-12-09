@@ -64,7 +64,7 @@ public partial class MainWindow
         _games?.Dispose();
         _trafficTimer?.Stop();
         _live?.Dispose();
-        if (_game is { } g) StopFps(g); // grava o que já se mediu e fecha a sessão ETW dos FPS
+        if (_game is { } g) { StopFps(g); StopReplay(g); } // grava o que já se mediu e fecha a sessão ETW dos FPS
         _traffic?.Dispose(); // importante: as sessões ETW não morrem sozinhas com o processo
         if (_gameSessionOn)
             try { Task.Run(GameSession.RestoreAsync).Wait(TimeSpan.FromSeconds(15)); } catch { }
@@ -143,6 +143,7 @@ public partial class MainWindow
         _trafficTimer.Tick += (_, _) => UpdateGameServer();
         _trafficTimer.Start();
         StartFps(g);
+        StartReplay(g);
         RefreshFpsCard(); // mostra o botão "Testar FPS" (com acesso Ready)
         RemindFpsTest(g);
         GameTraffic.Text = Admin.IsElevated ? "--" : Loc.T("só com admin");
@@ -196,6 +197,7 @@ public partial class MainWindow
         // depois de esconder o overlay (fechar a sessão ETW pode demorar) e com _game já null: o RefreshFpsCard do
         // StopFps esconde o botão "Testar FPS"
         var fps = StopFps(g);
+        StopReplay(g);
 
         GameTitle.Text = Loc.T("Nenhum jogo aberto.");
         GameBadgeText.Text = Loc.T("À espera de um jogo");

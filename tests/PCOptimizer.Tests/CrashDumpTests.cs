@@ -78,7 +78,7 @@ public class CrashDumpTests : IDisposable
         var t = new DateTime(2026, 10, 11, 19, 2, 0);
         Assert.Equal(EventLogCheck.WhenFixed(t), EventLogCheck.WhenFixed(t));
         Assert.DoesNotContain(PCOptimizer.Core.Util.Loc.T("hoje"), EventLogCheck.WhenFixed(t));
-        Assert.Contains("11/10", EventLogCheck.WhenFixed(t));
+        Assert.Contains("11" + System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.DateSeparator + "10", EventLogCheck.WhenFixed(t));
         Assert.StartsWith(PCOptimizer.Core.Util.Loc.T("ontem"), EventLogCheck.WhenText(DateTime.Now.AddDays(-1)));
     }
 

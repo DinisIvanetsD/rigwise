@@ -977,6 +977,11 @@
                               IsEnabled="{Binding CanOptimize}" Padding="10,4" Margin="0" FontSize="12"/>
                       <TextBlock Text="{Binding TrimText}" Foreground="{Binding TrimBrush}" FontSize="12" VerticalAlignment="Center"/>
                     </DockPanel>
+                    <DockPanel Margin="0,8,0,0">
+                      <Button DockPanel.Dock="Right" Content="Velocidade" Click="DriveSpeed_Click" Padding="10,4" Margin="8,0,0,0" FontSize="12"
+                              ToolTip="Mede a leitura e a escrita seguidas (escreve um ficheiro temporário de 256 MB e apaga-o)."/>
+                      <TextBlock Text="{Binding HealthText}" Foreground="{Binding HealthBrush}" ToolTip="{Binding HealthTip}" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                    </DockPanel>
                     <TextBlock Text="{Binding Message}" Foreground="{StaticResource AccentBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,6,0,0"
                                Visibility="{Binding HasMessage, Converter={StaticResource BoolToVis}}"/>
                   </StackPanel>
@@ -989,6 +994,8 @@
             <RadioButton x:Name="SegApps" Style="{StaticResource SegButton}" GroupName="storageSeg" Content="📦  Programas e jogos" IsChecked="True" Checked="StorageSeg_Checked"/>
             <RadioButton x:Name="SegFolders" Style="{StaticResource SegButton}" GroupName="storageSeg" Content="📁  O que ocupa espaço" Checked="StorageSeg_Checked"/>
             <RadioButton x:Name="SegCleanup" Style="{StaticResource SegButton}" GroupName="storageSeg" Content="🧹  Limpeza rápida" Checked="StorageSeg_Checked"/>
+            <RadioButton x:Name="SegRecover" Style="{StaticResource SegButton}" GroupName="storageSeg" Content="♻  Recuperar ficheiros" Checked="StorageSeg_Checked"/>
+            <RadioButton x:Name="SegDupes" Style="{StaticResource SegButton}" GroupName="storageSeg" Content="👯  Duplicados e grandes" Checked="StorageSeg_Checked"/>
           </StackPanel>
 
           <Grid>
@@ -1263,6 +1270,163 @@
                     </DataTemplate>
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
+            </DockPanel>
+
+            <!-- ======== Recuperar ficheiros ======== -->
+            <DockPanel x:Name="RecoverPanel" Visibility="Collapsed">
+              <Border DockPanel.Dock="Top" Style="{StaticResource Card}" Padding="16,12" Margin="0,0,0,10">
+                <StackPanel>
+                  <TextBlock Style="{StaticResource H2}" Text="Recuperar ficheiros apagados"/>
+                  <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,2,0,10"
+                             Text="Procura ficheiros apagados no disco, por ordem de fiabilidade: Reciclagem, cópias de sombra do Windows, o próprio disco e, se quiseres, uma procura profunda. Só lê o disco; o que escolheres é copiado para a pasta que indicares."/>
+                  <TextBlock Foreground="{StaticResource AccentBrush}" TextWrapping="Wrap" FontSize="12" Margin="0,0,0,10"
+                             Text="Quanto menos usares o PC depois de apagar, mais se recupera. Se é um ficheiro importante, pára de instalar e descarregar coisas neste disco."/>
+                  <WrapPanel>
+                    <ComboBox x:Name="RecoverDriveCombo" Width="200" Margin="0,0,14,6" SelectionChanged="RecoverDrive_Changed"/>
+                    <CheckBox x:Name="RecoverBinCheck" Content="Reciclagem" IsChecked="True" Margin="0,0,12,6" VerticalAlignment="Center"
+                              ToolTip="Ficheiros que apagaste mas ainda estão na Reciclagem (inclui os de outros utilizadores do PC)."/>
+                    <CheckBox x:Name="RecoverShadowCheck" Content="Cópias de sombra" IsChecked="True" Margin="0,0,12,6" VerticalAlignment="Center"
+                              ToolTip="Ficheiros que existiam num ponto de restauro ou em Versões anteriores do Windows. Funcionam mesmo em SSD com TRIM. Só vê as pastas dos utilizadores."/>
+                    <CheckBox x:Name="RecoverDiskCheck" Content="Disco" IsChecked="True" Margin="0,0,12,6" VerticalAlignment="Center"
+                              ToolTip="Lê a tabela de ficheiros do disco (NTFS, FAT32 ou exFAT) e acha os apagados que ainda não foram escritos por cima."/>
+                    <CheckBox x:Name="RecoverDeepCheck" Content="Procura profunda (mais lenta)" Margin="0,0,14,6" VerticalAlignment="Center"
+                              ToolTip="Procura fotos, vídeos, PDF e documentos Office no espaço livre mesmo quando o registo do ficheiro já se perdeu. Perde o nome original."/>
+                    <Button x:Name="RecoverScanButton" Content="🔍 Procurar apagados" Style="{StaticResource PrimaryButton}" Click="RecoverScan_Click" Padding="12,6" Margin="0,0,8,6"/>
+                    <Button x:Name="RecoverStopButton" Content="Parar" Click="RecoverStop_Click" IsEnabled="False" Padding="12,6" Margin="0,0,0,6"/>
+                  </WrapPanel>
+                  <TextBlock x:Name="RecoverChanceText" TextWrapping="Wrap" FontSize="12" Margin="0,2,0,0"/>
+                  <TextBlock x:Name="RecoverStatus" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                </StackPanel>
+              </Border>
+
+              <WrapPanel x:Name="RecoverResultsBar" DockPanel.Dock="Top" Visibility="Collapsed" Margin="2,0,2,8">
+                <Grid Width="200" Margin="0,0,10,6">
+                  <TextBox x:Name="RecoverSearchBox" TextChanged="RecoverFilter_Changed" VerticalContentAlignment="Center" MinHeight="34"/>
+                  <TextBlock x:Name="RecoverSearchPlaceholder" Text="🔎  Procurar…" Foreground="{StaticResource FaintBrush}" Margin="10,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                </Grid>
+                <ComboBox x:Name="RecoverCategoryCombo" Width="150" Margin="0,0,10,6" SelectedIndex="0" SelectionChanged="RecoverFilter_Changed">
+                  <ComboBoxItem Content="Todos os tipos" Tag="all"/>
+                  <ComboBoxItem Content="Fotos" Tag="Photos"/>
+                  <ComboBoxItem Content="Documentos" Tag="Documents"/>
+                  <ComboBoxItem Content="Vídeos" Tag="Videos"/>
+                  <ComboBoxItem Content="Música" Tag="Audio"/>
+                  <ComboBoxItem Content="Arquivos" Tag="Archives"/>
+                  <ComboBoxItem Content="Outros" Tag="Other"/>
+                </ComboBox>
+                <ComboBox x:Name="RecoverSortCombo" Width="190" Margin="0,0,10,6" SelectedIndex="0" SelectionChanged="RecoverFilter_Changed">
+                  <ComboBoxItem Content="Mais provável primeiro" Tag="relevance"/>
+                  <ComboBoxItem Content="Nome" Tag="name"/>
+                  <ComboBoxItem Content="Maiores primeiro" Tag="size"/>
+                  <ComboBoxItem Content="Apagados há menos tempo" Tag="date"/>
+                </ComboBox>
+                <CheckBox x:Name="RecoverOnlyOkCheck" Content="Só os recuperáveis" IsChecked="True" VerticalAlignment="Center" Margin="0,0,14,6"
+                          Checked="RecoverFilter_Changed" Unchecked="RecoverFilter_Changed"/>
+                <CheckBox x:Name="RecoverKeepFoldersCheck" Content="Manter as pastas originais" IsChecked="True" VerticalAlignment="Center" Margin="0,0,14,6"
+                          ToolTip="Cria as mesmas pastas que tinham no disco dentro da pasta de destino."/>
+                <Button Content="Selecionar todos" Click="RecoverSelectAll_Click" Padding="10,5" Margin="0,0,8,6"/>
+                <Button x:Name="RecoverRunButton" Content="♻ Recuperar selecionados…" Style="{StaticResource PrimaryButton}"
+                        Click="RecoverRun_Click" IsEnabled="False" Padding="12,6" Margin="0,0,0,6"/>
+              </WrapPanel>
+              <TextBlock x:Name="RecoverSummary" DockPanel.Dock="Top" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="2,0,2,8"/>
+
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*"/>
+                  <ColumnDefinition Width="300"/>
+                </Grid.ColumnDefinitions>
+                <ItemsControl x:Name="RecoverList" Margin="0,0,12,12">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <Border Style="{StaticResource Card}" Padding="14,8" Margin="0,0,0,6" Cursor="Hand" MouseLeftButtonUp="RecoverRow_Select">
+                        <Grid>
+                          <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="32"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="80"/>
+                            <ColumnDefinition Width="150"/>
+                          </Grid.ColumnDefinitions>
+                          <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}" IsEnabled="{Binding CanSelect}" Click="RecoverRow_Click" VerticalAlignment="Center"/>
+                          <StackPanel Grid.Column="1" Margin="0,0,12,0">
+                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}"/>
+                            <TextBlock Text="{Binding Where}" Style="{StaticResource Muted}" FontSize="12" TextTrimming="CharacterEllipsis" ToolTip="{Binding Where}"/>
+                            <TextBlock Text="{Binding SourceText}" Style="{StaticResource Muted}" FontSize="11"/>
+                          </StackPanel>
+                          <TextBlock Grid.Column="2" Text="{Binding SizeText}" VerticalAlignment="Center" TextAlignment="Right" Margin="0,0,14,0"/>
+                          <StackPanel Grid.Column="3" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding StateText}" Foreground="{Binding StateBrush}" ToolTip="{Binding StateTip}" FontWeight="SemiBold"/>
+                            <TextBlock Text="{Binding IntegrityText}" Foreground="{Binding IntegrityBrush}" FontSize="11"/>
+                          </StackPanel>
+                        </Grid>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <Border Grid.Column="1" Style="{StaticResource Card}" Padding="14" VerticalAlignment="Top">
+                  <StackPanel>
+                    <Image x:Name="RecoverPreviewImage" MaxHeight="260" Stretch="Uniform" Visibility="Collapsed" Margin="0,0,0,10"/>
+                    <TextBlock x:Name="RecoverPreviewText" TextWrapping="Wrap" FontSize="12" Text="Clica num ficheiro para ver a pré-visualização e confirmar se está inteiro."/>
+                    <TextBlock x:Name="RecoverPreviewIntegrity" FontSize="12" FontWeight="SemiBold" Margin="0,8,0,0"/>
+                  </StackPanel>
+                </Border>
+              </Grid>
+            </DockPanel>
+
+            <!-- ======== Duplicados e ficheiros grandes ======== -->
+            <DockPanel x:Name="DupesPanel" Visibility="Collapsed">
+              <Border DockPanel.Dock="Top" Style="{StaticResource Card}" Padding="16,12" Margin="0,0,0,10">
+                <StackPanel>
+                  <TextBlock Style="{StaticResource H2}" Text="Duplicados e ficheiros grandes"/>
+                  <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,2,0,10"
+                             Text="Acha ficheiros repetidos (com exatamente o mesmo conteúdo) ou grandes que não mexes há mais de um ano. Nada é apagado de vez: o que escolheres vai para a Reciclagem."/>
+                  <WrapPanel>
+                    <ComboBox x:Name="DupesModeCombo" Width="200" Margin="0,0,10,6" SelectedIndex="0" SelectionChanged="DupesMode_Changed">
+                      <ComboBoxItem Content="Ficheiros repetidos" Tag="dupes"/>
+                      <ComboBoxItem Content="Grandes e antigos" Tag="large"/>
+                    </ComboBox>
+                    <ComboBox x:Name="DupesWhereCombo" Width="230" Margin="0,0,10,6"/>
+                    <Button x:Name="DupesScanButton" Content="🔍 Procurar" Style="{StaticResource PrimaryButton}" Click="DupesScan_Click" Padding="12,6" Margin="0,0,8,6"/>
+                    <Button x:Name="DupesStopButton" Content="Parar" Click="DupesStop_Click" IsEnabled="False" Padding="12,6" Margin="0,0,0,6"/>
+                  </WrapPanel>
+                  <TextBlock x:Name="DupesStatus" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                </StackPanel>
+              </Border>
+
+              <DockPanel x:Name="DupesBar" DockPanel.Dock="Top" Visibility="Collapsed" Margin="2,0,2,8">
+                <Button x:Name="DupesDeleteButton" DockPanel.Dock="Right" Content="🗑 Enviar para a Reciclagem" Style="{StaticResource PrimaryButton}"
+                        Click="DupesDelete_Click" IsEnabled="False" Padding="12,6" Margin="10,0,0,0"/>
+                <Button x:Name="DupesAutoButton" DockPanel.Dock="Right" Content="Escolher as cópias a apagar" Click="DupesAuto_Click" Padding="10,5" Margin="10,0,0,0"
+                        ToolTip="Em cada grupo escolhe todas menos a mais antiga. Tu confirmas antes de apagar."/>
+                <TextBlock x:Name="DupesSummary" Style="{StaticResource Muted}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+              </DockPanel>
+
+              <ItemsControl x:Name="DupesList" Margin="0,0,10,12">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Grid>
+                      <TextBlock Text="{Binding Header}" Style="{StaticResource H2}" FontSize="14" Margin="2,10,0,4"
+                                 Visibility="{Binding IsHeader, Converter={StaticResource BoolToVis}}"/>
+                      <Border Style="{StaticResource Card}" Padding="14,8" Margin="0,0,0,4" Visibility="{Binding IsFile, Converter={StaticResource BoolToVis}}">
+                        <Grid>
+                          <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="32"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="90"/>
+                            <ColumnDefinition Width="130"/>
+                          </Grid.ColumnDefinitions>
+                          <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}" Click="DupeRow_Click" VerticalAlignment="Center"/>
+                          <StackPanel Grid.Column="1" Margin="0,0,12,0">
+                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip="{Binding Path}"/>
+                            <TextBlock Text="{Binding Folder}" Style="{StaticResource Muted}" FontSize="12" TextTrimming="CharacterEllipsis" ToolTip="{Binding Path}"/>
+                          </StackPanel>
+                          <TextBlock Grid.Column="2" Text="{Binding SizeText}" VerticalAlignment="Center" TextAlignment="Right" Margin="0,0,14,0"/>
+                          <TextBlock Grid.Column="3" Text="{Binding DateText}" Style="{StaticResource Muted}" FontSize="12" VerticalAlignment="Center"/>
+                        </Grid>
+                      </Border>
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
             </DockPanel>
           </Grid>
         </DockPanel>
@@ -1917,6 +2081,42 @@
                 </ItemsControl>
               </StackPanel>
             </Border>
+
+            <!-- Replay das sessões -->
+            <Border Style="{StaticResource Card}">
+              <StackPanel>
+                <DockPanel>
+                  <ComboBox x:Name="ReplayList" DockPanel.Dock="Right" Width="260" SelectionChanged="ReplayList_Changed" Visibility="Collapsed"/>
+                  <TextBlock Text="🎬  Replay das sessões" Style="{StaticResource H2}"/>
+                </DockPanel>
+                <TextBlock x:Name="ReplayInfo" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,0,10"
+                           Text="Cada jogo fica gravado do início ao fim. No fim vês onde os FPS ou o ping caíram e porquê. Desliga nas Definições › Modo jogo."/>
+                <StackPanel x:Name="ReplayResult" Visibility="Collapsed">
+                  <WrapPanel Margin="0,0,0,6">
+                    <TextBlock Text="━ FPS  " Foreground="#F2F2F2" FontSize="12"/>
+                    <TextBlock Text="━ Ping  " Foreground="#4FC3F7" FontSize="12"/>
+                    <TextBlock Text="━ CPU  " Foreground="#FFB020" FontSize="12"/>
+                    <TextBlock Text="┃ Queda" Foreground="#FF5C5C" FontSize="12"/>
+                  </WrapPanel>
+                  <Border Background="{StaticResource InputBrush}" CornerRadius="8" Height="150" Padding="6">
+                    <Canvas x:Name="ReplayChart" ClipToBounds="True" Background="Transparent" MouseMove="ReplayChart_MouseMove" MouseLeave="ReplayChart_MouseLeave"/>
+                  </Border>
+                  <TextBlock x:Name="ReplayHover" Style="{StaticResource Muted}" FontSize="12" Margin="0,4,0,0" Text=" "/>
+                  <ItemsControl x:Name="ReplayDrops" Margin="0,8,0,0">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <StackPanel Margin="0,6">
+                          <TextBlock FontWeight="SemiBold">
+                            <Run Text="{Binding TimeText, Mode=OneWay}" Foreground="#FF5C5C"/><Run Text="  "/><Run Text="{Binding Title, Mode=OneWay}"/>
+                          </TextBlock>
+                          <TextBlock Text="{Binding WhyText}" TextWrapping="Wrap" Margin="0,2,0,0" LineHeight="19"/>
+                        </StackPanel>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </StackPanel>
+            </Border>
           </StackPanel>
         </ScrollViewer>
       </TabItem>
@@ -2119,6 +2319,25 @@
               </StackPanel>
             </Border>
 
+            <!-- Cópia de segurança -->
+            <Border Style="{StaticResource Card}">
+              <StackPanel>
+                <TextBlock Text="🛟  Cópia de segurança" Style="{StaticResource H2}"/>
+                <TextBlock Style="{StaticResource Muted}" FontSize="12" TextWrapping="Wrap"
+                           Text="Copia os teus documentos, fotos e Ambiente de Trabalho para outro disco. Só copia o que é novo ou mudou e nunca apaga nada no destino."/>
+                <TextBlock x:Name="BackupFoldersText" Style="{StaticResource Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                <DockPanel Margin="0,8,0,0">
+                  <Button DockPanel.Dock="Right" Content="Destino…" Click="BackupDestination_Click" Padding="10,4" Margin="8,0,0,0"/>
+                  <Button DockPanel.Dock="Right" Content="Pastas…" Click="BackupFolders_Click" Padding="10,4" Margin="8,0,0,0"/>
+                  <TextBlock x:Name="BackupDestinationText" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                </DockPanel>
+                <DockPanel Margin="0,12,0,0">
+                  <Button x:Name="BackupRunButton" DockPanel.Dock="Right" Content="▶  Copiar agora" Click="BackupRun_Click" Style="{StaticResource PrimaryButton}" Margin="0"/>
+                  <TextBlock x:Name="BackupStatus" Style="{StaticResource Muted}" FontSize="12" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                </DockPanel>
+              </StackPanel>
+            </Border>
+
 
             <!-- Instalar -->
             <Border x:Name="InstallCard" Style="{StaticResource Card}" BorderBrush="{StaticResource AccentBrush}">
@@ -2138,6 +2357,7 @@
                 <TextBlock Text="🎮  Modo jogo" Style="{StaticResource H2}"/>
                 <CheckBox x:Name="SetGameMode" Content="Detetar jogos e mostrar a ligação ao servidor ao vivo" Click="Setting_Changed" Margin="0,6,0,0"/>
                 <CheckBox x:Name="SetPauseUpdates" Content="Ao otimizar, pausar o Windows Update e a sincronização (OneDrive, Dropbox…) enquanto jogo" Click="Setting_Changed" Margin="0,6,0,0"/>
+                <CheckBox x:Name="SetReplay" Content="Gravar cada jogo para o Replay das sessões (aba FPS), a partir do próximo jogo" Click="Setting_Changed" Margin="0,6,0,0"/>
                 <TextBlock x:Name="GameChoicesText" Style="{StaticResource Muted}" FontSize="12" Margin="0,10,0,0" TextWrapping="Wrap"/>
                 <Button x:Name="ForgetGameChoicesButton" Content="Esquecer as respostas" Click="ForgetGameChoices_Click" HorizontalAlignment="Left" Margin="0,6,0,0"/>
                 <TextBlock Text="Jogo não detetado? Acrescenta o .exe dele." Style="{StaticResource Muted}" FontSize="12" Margin="0,12,0,4" TextWrapping="Wrap"/>

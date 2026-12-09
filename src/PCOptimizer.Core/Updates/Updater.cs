@@ -85,7 +85,7 @@ public static class Updater
     {
         Simulation.Guard(Loc.T($"atualizar a app para a versão {release.Version.ToString(3)}"));
         var uri = new Uri(release.ZipUrl);
-        if (uri.Scheme != "https" || !(uri.Host.EndsWith("github.com") || uri.Host.EndsWith("githubusercontent.com")))
+        if (!IsOfficialUrl(uri))
             throw new InvalidOperationException(Loc.T("Endereço de atualização não oficial recusado."));
 
         var root = Path.Combine(Path.GetTempPath(), "PCOptimizer-update-" + release.Version.ToString(3));
@@ -117,6 +117,11 @@ public static class Updater
             throw new InvalidOperationException(Loc.T($"O ficheiro descarregado não é a versão {release.Version.ToString(3)}. Atualização cancelada."));
         return script;
     }
+
+    /// <summary>Só HTTPS no github.com ou num subdomínio dele (ou do githubusercontent.com), nunca "outrogithub.com".</summary>
+    public static bool IsOfficialUrl(Uri uri) =>
+        uri.Scheme == Uri.UriSchemeHttps && new[] { "github.com", "githubusercontent.com" }
+            .Any(h => uri.Host.Equals(h, StringComparison.OrdinalIgnoreCase) || uri.Host.EndsWith("." + h, StringComparison.OrdinalIgnoreCase));
 
     /// <summary>Recusa um download cortado ou alterado: compara o tamanho e o SHA-256 que o GitHub publica.</summary>
     public static void VerifyDownload(string path, long expectedSize, string? sha256)

@@ -1,5 +1,27 @@
 ﻿# Novidades
 
+## 0.11.0
+- **Recuperar ficheiros** (Limpar › Disco): acha ficheiros apagados que ainda não foram escritos por cima, em discos
+  NTFS, FAT32 e exFAT. Procura na Reciclagem, nas cópias sombra do Windows, na tabela do disco e, por fim, numa
+  análise profunda por tipo de ficheiro. Mostra a hipótese de recuperação, confirma se o ficheiro está inteiro e
+  tem pré-visualização. Só lê o disco; guarda sempre noutro sítio.
+- **Duplicados e grandes** (Limpar › Disco): acha ficheiros repetidos (mesmo conteúdo) e ficheiros grandes parados
+  há mais de um ano. Fica sempre pelo menos uma cópia e tudo vai para a Reciclagem.
+- **Saúde e velocidade do disco**: cada disco mostra a saúde (SMART), temperatura e desgaste, e um botão mede a
+  velocidade de leitura e escrita.
+- **Cópia de segurança** (Definições): copia documentos, fotos e Ambiente de Trabalho para outro disco. Só copia o
+  que é novo ou mudou e nunca apaga nada no destino.
+- **Limpeza rápida**: apagar pontos de restauro antigos (fica o mais recente) e sobrescrever o espaço livre do C:.
+- **Replay das sessões** (aba **FPS**): cada jogo fica gravado do início ao fim (FPS, ping, CPU, disco, GPU e as
+  apps que mais gastam). No fim, um gráfico mostra a sessão inteira, encontra sozinho as quedas de FPS e os picos de
+  ping e diz o que se passava em cada uma (por exemplo, "o que mais gastava era chrome"). Guarda as últimas 30
+  sessões; desliga-se nas Definições › Modo jogo.
+- **Gravar um problema**: a análise compara o engasgo só com o que veio antes. Um engasgo longo já não conta como
+  "normal" e a app certa volta a ser apontada.
+- **Segurança**: o Desfazer do DNS e do arranque recusa backups editados por outro programa (podiam correr comandos
+  como administrador). O atualizador só aceita endereços do GitHub. Os instaladores de drivers têm de estar assinados
+  exatamente pela NVIDIA ou pela AMD.
+
 ## 0.10.0
 - **Menu mais simples**: 6 áreas em vez de 14 abas. Início, Corrigir (Diagnóstico, Otimização, Drivers), Jogos
   (Rede, FPS), Limpar (Disco, Arranque, Apps), Sistema (Componentes, Monitor, RAM) e Histórico. Os separadores de

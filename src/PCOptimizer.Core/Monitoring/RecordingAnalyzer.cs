@@ -8,7 +8,7 @@ public enum ObservationKind { Cpu, Disk, Network, Gpu, Ram, App, Nothing }
 public sealed record Observation(ObservationKind Kind, string Text);
 
 /// <summary>
-/// Compara o momento do engasgo (5 s antes da marca até 2 s depois) com o resto da gravação.
+/// Compara o momento do engasgo (5 s antes da marca até 2 s depois) com o que veio antes dele.
 /// Diz o que mudou e sugere o próximo teste, sem afirmar um culpado.
 /// </summary>
 public static class RecordingAnalyzer
@@ -18,7 +18,8 @@ public static class RecordingAnalyzer
     public static List<Observation> Analyze(Recording rec)
     {
         var inWin = rec.Samples.Where(s => s.Time >= rec.Mark - WindowBefore && s.Time <= rec.Mark + WindowAfter).ToList();
-        var rest = rec.Samples.Except(inWin).ToList();
+        // o normal é só o que veio antes: um engasgo que dura mais do que a janela não pode contar como normal
+        var rest = rec.Samples.Where(s => s.Time < rec.Mark - WindowBefore).ToList();
         var obs = new List<Observation>();
         if (inWin.Count == 0 || rest.Count < 5)
             return new() { new(ObservationKind.Nothing, Loc.T("A gravação é curta demais para comparar. Deixa gravar pelo menos 30 segundos antes de carregar em \"Aconteceu agora\".")) };

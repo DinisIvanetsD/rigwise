@@ -8,6 +8,10 @@ $out = Join-Path $root 'publish'
 # a pasta tem o nome que o utilizador vê quando extrai o ZIP
 $app = Join-Path $out 'PC Optimizer'
 
+# textos novos sem tradução em inglês apareceriam em português a quem usa a app em inglês
+$missing = python (Join-Path $PSScriptRoot 'i18n.py') missing
+if ("$missing" -notmatch '^0 sem') { throw "Há textos sem tradução em inglês ($missing). Vê a lista com: python build\i18n.py missing" }
+
 dotnet test (Join-Path $root 'tests\PCOptimizer.Tests') -c Release --nologo -v q
 if ($LASTEXITCODE -ne 0) { throw 'Os testes falharam: não publico.' }
 
