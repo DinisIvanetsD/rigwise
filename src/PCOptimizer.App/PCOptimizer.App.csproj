@@ -12,7 +12,9 @@
     <AssemblyName>PCOptimizer</AssemblyName>
     <RootNamespace>PCOptimizer.App</RootNamespace>
     <Product>Rigwise</Product>
-    <Version>0.12.0</Version>
+    <!-- é o nome que o aviso de administrador do Windows mostra (senão aparecia "PCOptimizer") -->
+    <AssemblyTitle>Rigwise</AssemblyTitle>
+    <Version>0.12.1</Version>
   </PropertyGroup>
 
   <ItemGroup>
