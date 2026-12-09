@@ -46,9 +46,15 @@ public static class Installer
         {
             using var k = Registry.CurrentUser.OpenSubKey(UninstallKey, writable: true);
             if (k?.GetValue("DisplayName") as string == "PC Optimizer") { k.SetValue("DisplayName", "Rigwise"); k.SetValue("Publisher", "Rigwise"); }
+            // a atualização só copia ficheiros: sem isto "Aplicações instaladas" dizia sempre a versão da instalação original
+            if (k is not null && CurrentVersion() is { } v && k.GetValue("DisplayVersion") as string != v) k.SetValue("DisplayVersion", v);
         }
         catch { }
     }
+
+    /// <summary>A versão do executável em curso ("0.12.0"), sem o "+commit" do SourceLink.</summary>
+    public static string? CurrentVersion() =>
+        Environment.ProcessPath is { } p && FileVersionInfo.GetVersionInfo(p).ProductVersion?.Split('+')[0] is { Length: > 0 } v ? v : null;
 
     public static bool IsRegistered
     {

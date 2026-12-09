@@ -68,10 +68,25 @@ build/
 - **Menu lateral**: `MainWindow.Areas.cs` liga cada área às abas que já existiam (uma área com várias abas mostra separadores por cima).
 - **Início**: `MainWindow.Dashboard.cs` (cartões ao vivo, cabeçalho, atividade recente). Tudo é lido de 5 em 5 s **só com o Início à vista** e a janela não minimizada; se se sair do Início a meio, as leituras dessa volta não se mostram. Os limites Bom/Atenção/Crítico estão em `Core/Hardware/Dashboard.cs`, com testes, e são os mesmos do resto da app.
   - CPU: uso pelo `CpuSampler` (GetSystemTimes); temperatura pelo `CpuThermal` (LibreHardwareMonitor com PawnIO e administrador, aberto uma vez e reaberto se falhar; senão zonas ACPI válidas). Sem temperatura o cartão diz porquê (falta administrador, falta PawnIO, indisponível).
-  - GPU: uso pelo `nvidia-smi` nas NVIDIA e pelos contadores do Windows (`GpuEngine`, os do Gestor de Tarefas) nas AMD e Intel; temperatura só nas NVIDIA. `Sensors.ReadNvidiaAsync` distingue "não é NVIDIA" (lista vazia) de "a leitura falhou" (null).
+  - GPU: ver "Leituras da placa gráfica e cancelamento" abaixo. `Sensors.ReadNvidiaAsync` distingue "não é NVIDIA" (lista vazia) de "a leitura falhou" (null).
   - RAM: `GlobalMemoryStatusEx`. Disco: espaço livre do disco do Windows.
   - Mini-gráfico: as últimas 24 leituras reais de cada cartão (2 minutos), só a partir de 3.
 - **Nunca inventar valores**: sem leitura o cartão mostra "—" / "Sem sensor". Se uma leitura que funcionava falha, o último valor fica até 12 s, depois mostra a idade ("última leitura há 20 s") e aos 30 s desaparece (`Dashboard.Age`). Um 0% só aparece quando foi medido (a placa em repouso). Os contadores SMART que o Windows só dá com administrador ficam em branco, não a 0.
+
+### Leituras da placa gráfica e cancelamento
+
+- **`GpuMonitor.Shared`** é o único sítio que lê a placa (Início e Centro de saúde). Junta três fontes em paralelo: `nvidia-smi` (`Sensors.ReadNvidiaAsync`), contadores do Windows (`GpuEngine.Read`, só o uso) e LibreHardwareMonitor (`LibreGpu`, AMD/Intel). Quem pede enquanto há uma leitura a correr junta-se a ela (uma só leitura: `Reads`); resultados com menos de 4 s vêm da cache (`GpuSnapshot.When`). Cada fonte falha à parte: `Nvidia`/`AmdIntel` a null = "a leitura falhou" (`AnyFailed`), lista vazia = "não há esta marca". A leitura partilhada só é cancelada quando o último a esperar cancela.
+- **Temperatura AMD/Intel** (`LibreGpu`): LibreHardwareMonitorLib 0.9.6 (`GpuAmd` por ADL, `GpuIntel` por IGCL), aberto uma só vez e só se o WMI diz que há uma placa Intel/AMD. Aceita-se uma temperatura entre 1 e 120 °C (`MinC`/`MaxC`): 0, 255 e negativos são lixo do driver e não se mostram. Prefere "GPU Core"; ignora Hot Spot e Memória. **Só testado com sensores simulados** (`FromSensors`); ver `docs/hardware-matrix-0.12.0.md`.
+- **O que o cancelamento faz de facto** (não dizer mais do que isto):
+  - `Shell.RunAsync(ct)`: mata o processo e os filhos (`Kill(true)`), espera a saída e só depois lança `OperationCanceledException`. Tempo limite devolve `ShellResult(-1, …, "Tempo limite excedido.")`. Os testes provam-no com processos reais.
+  - `Wmi.Query(timeout, ct)`: o WMI tem tempo limite do lado dele (`EnumerationOptions.Timeout`, 3 s) e o `ct` é verificado entre resultados. **Uma chamada WMI já a decorrer não é interrompida**: acaba sozinha, no máximo ao fim do tempo limite.
+  - Leituras em processo (CPU, LibreHardwareMonitor): não se interrompem a meio; o resultado de uma volta cancelada é deitado fora (`_sensorCts` em `MainWindow.Dashboard.cs`).
+  - Cancelar não é falhar: `OperationCanceledException` atravessa `Guard` e nunca vira "a leitura falhou" nem conta como verificação falhada no diagnóstico.
+  - `ProblemRecorder` (gravar um problema) continua a lançar o seu próprio `nvidia-smi` em modo contínuo, fora do `GpuMonitor`, de propósito: é uma gravação, não uma leitura de cartão.
+
+### Janela e escala do Windows
+
+O tamanho de design mínimo é 1040×640 DIP (`DesignMinWidth/Height`, `MainWindow.Shell.cs`). `FitToWorkArea` desce o mínimo, a largura e a altura quando a área de trabalho em DIP é menor (1080p: 1536×816 a 125%, 1280×672 a 150%, 1097×569 a 175%, 960×492 a 200%) e `DpiChanged` repete a conta ao mudar de ecrã ou de escala. O menu lateral tem barra de deslocação e os cartões passam a 2 colunas.
 
 ### Pontuação de saúde
 
@@ -88,6 +103,8 @@ Os dados ficam em `%LOCALAPPDATA%\PCOptimizer` (histórico, definições, backup
 ```bash
 dotnet test tests/PCOptimizer.Tests
 ```
+
+`MonitoringTests` cobre cancelamento e processos (reais), tempo limite do WMI, `GpuMonitor` (fontes simuladas: deduplicação, cache, leitura velha, último a cancelar), prioridade NVIDIA > AMD/Intel, validação de temperaturas e pontuação quando uma verificação falha. `LocTests` corre `build/i18n.py missing` e exige "0 sem tradução" (precisa de Python). Testes com fontes simuladas **não** contam como validação em hardware: ver a matriz.
 
 Os testes da Reciclagem enviam ficheiros de teste para a Reciclagem e confirmam que o "Desfazer" os devolve.
 

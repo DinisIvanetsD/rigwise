@@ -1,6 +1,6 @@
 using System.Globalization;
-using System.Management;
 using System.Text.RegularExpressions;
+using PCOptimizer.Core.Util;
 
 namespace PCOptimizer.Core.Hardware;
 
@@ -30,25 +30,32 @@ public static partial class GpuEngine
         return Math.Clamp(byLuid[main], 0, 100);
     }
 
-    /// <summary>Lê os contadores agora (WMI, ~0,3 s). Null quando o Windows não os tem (Windows antigo ou sem driver WDDM 2).</summary>
-    public static double? Read()
+    /// <summary>Tempo limite de cada consulta ao WMI (normalmente demora ~0,3 s).</summary>
+    public static readonly TimeSpan WmiTimeout = TimeSpan.FromSeconds(3);
+
+    /// <summary>
+    /// Lê os contadores agora (WMI). Null quando o Windows não os tem (Windows antigo ou sem driver WDDM 2) ou não
+    /// respondeu a tempo. Cancelar lança OperationCanceledException (ver <see cref="Wmi.Query"/>: o que já está a
+    /// correr no WMI acaba sozinho, até ao tempo limite).
+    /// </summary>
+    public static double? Read(CancellationToken ct = default)
     {
         try
         {
             var engines = new List<(string, double)>();
-            using (var s = new ManagementObjectSearcher("SELECT Name, UtilizationPercentage FROM Win32_PerfFormattedData_GPUPerformanceCounters_GPUEngine"))
-                foreach (var o in s.Get())
-                    using (o) engines.Add((o["Name"]?.ToString() ?? "", Convert.ToDouble(o["UtilizationPercentage"] ?? 0, CultureInfo.InvariantCulture)));
+            Wmi.Query("SELECT Name, UtilizationPercentage FROM Win32_PerfFormattedData_GPUPerformanceCounters_GPUEngine", WmiTimeout, ct,
+                o => engines.Add((o["Name"]?.ToString() ?? "", Convert.ToDouble(o["UtilizationPercentage"] ?? 0, CultureInfo.InvariantCulture))));
 
             var dedicated = new Dictionary<string, long>();
-            using (var s = new ManagementObjectSearcher("SELECT Name, DedicatedUsage FROM Win32_PerfFormattedData_GPUPerformanceCounters_GPUAdapterMemory"))
-                foreach (var o in s.Get())
-                    using (o)
-                        if (AdapterName().Match(o["Name"]?.ToString() ?? "") is { Success: true } m)
-                            dedicated[m.Groups["luid"].Value] = Convert.ToInt64(o["DedicatedUsage"] ?? 0L);
+            Wmi.Query("SELECT Name, DedicatedUsage FROM Win32_PerfFormattedData_GPUPerformanceCounters_GPUAdapterMemory", WmiTimeout, ct, o =>
+            {
+                if (AdapterName().Match(o["Name"]?.ToString() ?? "") is { Success: true } m)
+                    dedicated[m.Groups["luid"].Value] = Convert.ToInt64(o["DedicatedUsage"] ?? 0L);
+            });
 
             return Usage(engines, dedicated);
         }
+        catch (OperationCanceledException) { throw; }
         catch { return null; }
     }
 

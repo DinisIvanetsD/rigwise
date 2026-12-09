@@ -13,8 +13,13 @@ public sealed record ShellResult(int ExitCode, string StdOut, string StdErr)
 /// <summary>Executa programas e scripts PowerShell sem janela.</summary>
 public static class Shell
 {
-    public static async Task<ShellResult> RunAsync(string file, string args, int timeoutMs = 60_000, Encoding? encoding = null)
+    /// <summary>
+    /// Corre um programa e espera que acabe. No tempo limite devolve código −1; se <paramref name="ct"/> for cancelado
+    /// lança OperationCanceledException. Nos dois casos o processo (e os que ele abriu) é terminado antes de voltar.
+    /// </summary>
+    public static async Task<ShellResult> RunAsync(string file, string args, int timeoutMs = 60_000, Encoding? encoding = null, CancellationToken ct = default)
     {
+        ct.ThrowIfCancellationRequested();
         var psi = new ProcessStartInfo(file, args)
         {
             RedirectStandardOutput = true,
@@ -31,15 +36,21 @@ public static class Shell
         using var p = Process.Start(psi) ?? throw new InvalidOperationException(Loc.T($"Não foi possível iniciar {file}"));
         var outTask = p.StandardOutput.ReadToEndAsync();
         var errTask = p.StandardError.ReadToEndAsync();
-        using var cts = new CancellationTokenSource(timeoutMs);
+        using var timeout = new CancellationTokenSource(timeoutMs);
+        using var both = CancellationTokenSource.CreateLinkedTokenSource(timeout.Token, ct);
         try
         {
-            await p.WaitForExitAsync(cts.Token);
+            await p.WaitForExitAsync(both.Token);
         }
         catch (OperationCanceledException)
         {
             try { p.Kill(true); } catch { }
-            return new ShellResult(-1, await outTask, Loc.T("Tempo limite excedido."));
+            // espera que morra mesmo (fecha o stdout/stderr) para não deixar o processo nem as leituras pendentes
+            try { p.WaitForExit(5_000); } catch { }
+            var stdout = await outTask;
+            await errTask;
+            ct.ThrowIfCancellationRequested();
+            return new ShellResult(-1, stdout, Loc.T("Tempo limite excedido."));
         }
         return new ShellResult(p.ExitCode, await outTask, await errTask);
     }

@@ -12,34 +12,45 @@ O ramo `feature/dashboard-redesign`, a partir de `rigwise/main`:
 
 As novidades estão no `CHANGELOG.md` (secção 0.12.0).
 
-## Verificações feitas
+## Relatório de prontidão
 
-| Verificação | Resultado |
-|---|---|
-| Testes automáticos | 353 de 353 passam (eram 340) |
-| Compilação Debug | sem erros |
-| Textos por traduzir (`build/i18n.py missing`) | 0 |
-| Capturas de ecrã a 1440×900 (Início, Centro de saúde) | revistas |
-| Letra Inter na versão compilada e licença em `Fonts/Inter-OFL.txt` | confirmadas |
+Legenda: **Verificado** = visto a funcionar; **Parcial** = parte vista; **Não verificado**; **Bloqueado** = falta algo fora do meu alcance.
 
-Só foram testadas neste PC: Ryzen 5 5600X, RTX 3060 Ti, SSD NVMe da WD e disco HDD da Seagate. AMD Radeon, Intel
-(CPU e GPU) e portáteis só estão cobertos por testes automáticos com dados simulados.
+| Requisito | Estado | Prova |
+|---|---|---|
+| Instalar a 0.11.0 | **Verificado** | Windows Sandbox (Windows 11 26100, sem dados): `--install --desktop` código 0, 496 ficheiros, registo 0.11.0, atalhos criados |
+| Atualizar 0.11.0 → 0.12.0 | **Verificado** | pelo "Atualizar a partir de um ZIP" da própria 0.11.0 (o `aplicar.cmd` real); a app voltou sozinha com `--updated`, exe 0.12.0, Inter junto |
+| Dados antigos preservados | **Verificado** | `history.json`, `metrics.json`, `snapshots.json` com SHA-256 iguais antes e depois; `settings.json` só ganhou a posição da janela; `health.json` ganhou a leitura nova |
+| Instalação interrompida | **Verificado** | instalador morto aos 310 de 496 ficheiros; nova instalação por cima: 0 ficheiros em falta, dados intactos |
+| Desinstalar (guardar dados) e reinstalar | **Verificado** | "Sim" + "Não": app, registo e atalhos saem, os 5 ficheiros de dados ficam com os mesmos hashes; reinstalar dá 0.12.0 |
+| Deteção de versão | **Verificado, com 1 correção** | a atualização deixava `DisplayVersion` em 0.11.0 no registo; corrigido (`Installer.CurrentVersion`) e confirmado na Sandbox |
+| Cancelamento real do `nvidia-smi` | **Verificado** | testes com processos reais: o processo e o filho morrem, tempo limite devolve -1, token já cancelado nem lança |
+| Cancelamento de WMI | **Parcial** | tempo limite WMI de 3 s e `ct` entre resultados, testados; uma chamada já a decorrer **não** é interrompida |
+| Cancelamento das leituras em processo (CPU, LHM) | **Parcial** | o resultado é deitado fora; a leitura não pára a meio |
+| Monitor de GPU partilhado | **Verificado (simulado)** | testes com fontes falsas: 1 leitura para 2 pedidos, cache 4 s, leitura velha, falha, último a cancelar; na app vista no PC e na Sandbox |
+| Temperatura AMD/Intel | **Não verificado em hardware** | implementada por LibreHardwareMonitor; só testes simulados; sem Radeon nem Intel aqui |
+| Testes automáticos | **Verificado** | 384 de 384 |
+| Traduções PT/EN | **Verificado** | `i18n.py missing` = 0, agora dentro dos testes |
+| Pontuação de saúde com falhas | **Verificado** | testes: 94 com uma verificação falhada; sem nenhuma, "—" |
+| Escala 100/125/150/175% neste PC (1080p) | **Parcial** | área de trabalho mudou como esperado e a janela cabe em todas (medido); as capturas do ecrã apanharam o jogo em primeiro plano, por isso o aspeto fino só foi visto nas capturas da própria app a 1536×816, 1280×672, 1097×569 e 960×492 |
+| Escala 200% | **Bloqueado** | o Windows não oferece 200% neste monitor (máximo 175%); coberto só pelo tamanho efetivo 960×492 |
+| Matriz de hardware | **Parcial** | ver `docs/hardware-matrix-0.12.0.md`: só AMD + NVIDIA (este PC) |
+| Temperatura CPU com PawnIO | **Não verificado** | precisa de administrador + PawnIO |
+| Gaming Center | não iniciado | como pedido |
 
-## Por verificar antes de lançar
+### Problema por explicar
 
-1. **Instalação limpa e atualização** a partir da 0.11.0 (pelo atualizador da app): confirmar que o histórico,
-   as definições e as medições em `%LOCALAPPDATA%\PCOptimizer` continuam lá.
-   - Esta versão não muda o formato de nenhum ficheiro de dados nem acrescenta definições: não há migração.
-2. **Escala do Windows a 125% e 150%**. A app já está em modo PerMonitorV2, mas ninguém viu ainda a Inter nem o
-   anel nessas escalas.
-3. **Como administrador com PawnIO**: confirmar a temperatura do CPU no cartão e que o LibreHardwareMonitor,
-   agora aberto uma só vez, fecha bem ao sair.
-4. **Uma placa AMD ou Intel**, se houver acesso a uma: confirmar o uso da GPU pelos contadores do Windows.
+Numa corrida da desinstalação feita por script (cliques por automação que, segundo o próprio script, não encontraram botões) a pasta de dados foi apagada, apesar de ninguém ter respondido "Sim" a "Apagar também os dados". Repeti duas vezes à mão, com os 5 ficheiros de dados e os diálogos a esperar resposta: os dados ficaram sempre. O código (`Installer.Uninstall(removeData)`) só apaga os dados com "Sim". Não consegui reproduzir nem explicar a primeira corrida; fica registado como **por explicar**, não como resolvido.
+
+## Passos feitos nesta ronda
+
+- Cancelamento, `GpuMonitor`, `LibreGpu`, janela ajustada à área de trabalho, `DisplayVersion` corrigido.
+- Testes: 353 → 384. `<Version>` já está em 0.12.0 neste ramo (o CHANGELOG ainda diz "por lançar").
 
 ## Passos para lançar (só com aprovação)
 
 1. Juntar `feature/dashboard-redesign` ao `main`.
-2. Subir `<Version>` para `0.12.0` em `src/PCOptimizer.App/PCOptimizer.App.csproj`.
+2. (A `<Version>` já está em 0.12.0.)
 3. Tirar "(por lançar)" do CHANGELOG.
 4. Enviar a tag `v0.12.0`: o `release.yml` compila, cria o zip e publica no GitHub Releases. O atualizador da
    app confirma o SHA-256 que o GitHub calcula.
@@ -49,5 +60,5 @@ Só foram testadas neste PC: Ryzen 5 5600X, RTX 3060 Ti, SSD NVMe da WD e disco 
 - **A app não está assinada.** A SignPath ainda não aprovou, por isso o SmartScreen continua a avisar.
 - **A primeira leitura de GPU pelo WMI demora cerca de 0,3 s.** Corre fora da interface, de 5 em 5 s e só com o
   Início à vista.
-- **As leituras não são canceladas de verdade.** O `nvidia-smi` e o WMI não aceitam cancelamento: ao sair do
-  Início, a volta em curso termina e o resultado é deitado fora. O tempo máximo é 10 s, o limite do `nvidia-smi`.
+- **O cancelamento tem limites**: o `nvidia-smi` é morto, mas uma chamada WMI já a decorrer acaba sozinha (máx. 3 s) e as leituras em processo não param a meio. Ver `DEVELOPMENT.md`.
+- **Temperatura AMD/Intel nunca vista em hardware real.**

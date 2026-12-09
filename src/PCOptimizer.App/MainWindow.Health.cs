@@ -44,7 +44,7 @@ public partial class MainWindow
             }));
             var batteryTask = Safe(Task.Run(Battery.List));
             var cpuTask = _hw is null ? Task.FromResult<CpuState?>(null) : Safe(Task.Run(() => (CpuState?)CpuThermal.Read(_hw.CpuBaseGHz)));
-            var gpuTask = Safe(Sensors.NvidiaAsync());
+            var gpuTask = Safe(GpuMonitor.Shared.GetAsync());
             await Task.WhenAll(disksTask, stabilityTask, batteryTask, cpuTask, gpuTask);
 
             var checks = new List<HealthCheckVm>();
@@ -68,12 +68,15 @@ public partial class MainWindow
                     Loc.T("Sem leitura: precisa do driver PawnIO (pawnio.eu) e da app como administrador."),
                     cpu?.ThermalThrottling == true ? Severity.Critical : Severity.Info, Loc.T("Ver componentes"), "ComponentsTab"));
 
-            checks.Add(gpuTask.Result?.FirstOrDefault() is { } g
+            // a mesma leitura do Início (GpuMonitor): NVIDIA pelo nvidia-smi, AMD e Intel pelo LibreHardwareMonitor
+            var gpu = gpuTask.Result;
+            checks.Add(gpu?.Primary is { } g
                 ? new("", Loc.T("Temperatura da placa gráfica"),
-                    g.Name + (g.TempC is int gt ? $" · {gt} °C" : "") + (Sensors.GpuWarning(g) is { } w ? " · " + w : ""),
+                    g.Name + (g.TempC is int gt ? $" · {gt} °C" : Loc.T(" · esta placa não dá a temperatura ao Windows")) + (Sensors.GpuWarning(g) is { } w ? " · " + w : ""),
                     Dashboard.GpuTemp(g.TempC), Loc.T("Ver componentes"), "ComponentsTab")
-                : new("", Loc.T("Temperatura da placa gráfica"), Loc.T("Sem leitura: só se lê em placas NVIDIA."), Severity.Info,
-                    Loc.T("Ver componentes"), "ComponentsTab"));
+                : new("", Loc.T("Temperatura da placa gráfica"),
+                    gpu is null || gpu.AnyFailed ? Loc.T("Sem leitura: a leitura da placa falhou agora.") : Loc.T("Sem leitura: o driver desta placa não dá a temperatura."),
+                    Severity.Info, Loc.T("Ver componentes"), "ComponentsTab"));
 
             foreach (var b in batteryTask.Result ?? new())
             {

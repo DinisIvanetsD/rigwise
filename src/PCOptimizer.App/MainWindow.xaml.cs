@@ -38,7 +38,10 @@ public partial class MainWindow : Window
         WindowTheme.Apply(this);
         PCOptimizer.Core.Updates.Updater.AppVersion = new Version(AppVersion);
         ApplySettingsAtStartup();
+        FitToWorkArea(SystemParameters.WorkArea);
         RestoreWindowBounds();
+        FitToWorkArea(SystemParameters.WorkArea); // o tamanho guardado pode ser de quando a escala do Windows era menor
+        DpiChanged += (_, e) => FitToScreen(e.NewDpi);
         SetupShortcuts();
         VersionText.Text = Loc.T($"Versão {AppVersion}") + (Admin.IsElevated ? " · administrador" : "");
 
@@ -108,6 +111,8 @@ public partial class MainWindow : Window
                 && double.TryParse(w, out var width) && double.TryParse(h, out var height))
             {
                 WindowState = WindowState.Normal;
+                // simula um ecrã deste tamanho (ex.: 960x492 = 1920×1080 a 200% sem a barra de tarefas)
+                FitToWorkArea(new Rect(0, 0, width, height));
                 Width = width;
                 Height = height;
                 await Task.Delay(500);

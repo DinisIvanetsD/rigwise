@@ -115,6 +115,14 @@ public class InstallUpdateTests : IDisposable
     }
 
     [Fact]
+    public void Versao_do_executavel_nao_traz_o_commit()
+    {
+        var v = Installer.CurrentVersion();
+        Assert.NotNull(v);
+        Assert.DoesNotContain('+', v);
+    }
+
+    [Fact]
     public void ZIP_sem_a_app_e_recusado()
     {
         var src = Path.Combine(_root, "vazio");

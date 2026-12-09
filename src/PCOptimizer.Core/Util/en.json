@@ -2281,5 +2281,12 @@
  "{0} ecrã(s) azul(is) · {1} desligar(es) de repente (pode ser falta de luz) · {2} programa(s) fecharam com erro · {3}": "{0} blue screen(s) · {1} sudden shutdown(s) (may be a power cut) · {2} program(s) closed with an error · {3}",
  "Pontuação parcial: {0} de {1} verificações feitas. As que falharam não contam como problema nem como \"está bem\".": "Partial score: {0} of {1} checks done. The ones that failed count neither as a problem nor as \"fine\".",
  "A análise falhou": "The scan failed",
- "A análise falhou: ": "The scan failed: "
+ "A análise falhou: ": "The scan failed: ",
+ "temperatura: o driver não a dá": "temperature: the driver doesn't report it",
+ "Temperatura: a leitura falhou agora": "Temperature: the reading just failed",
+ "Temperatura: o driver desta placa não a dá": "Temperature: this card's driver doesn't report it",
+ " · esta placa não dá a temperatura ao Windows": " · this card doesn't report its temperature to Windows",
+ "Sem leitura: a leitura da placa falhou agora.": "No reading: reading the card just failed.",
+ "Sem leitura: o driver desta placa não dá a temperatura.": "No reading: this card's driver doesn't report the temperature.",
+ "O WMI não respondeu a tempo.": "WMI didn't respond in time."
 }

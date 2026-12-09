@@ -14,17 +14,19 @@ public static class Sensors
     /// <summary>A partir daqui a placa NVIDIA começa a baixar a velocidade para arrefecer.</summary>
     public const int GpuHotC = 83;
 
-    public static async Task<List<GpuSensor>> NvidiaAsync() => await ReadNvidiaAsync() ?? new();
+    public static async Task<List<GpuSensor>> NvidiaAsync() => (await GpuMonitor.Shared.GetAsync()).Nvidia ?? new();
 
     /// <summary>Lista vazia = não há NVIDIA (sem nvidia-smi); null = há nvidia-smi mas a leitura falhou agora.</summary>
-    public static async Task<List<GpuSensor>?> ReadNvidiaAsync()
+    /// <remarks>Cancelar mata o nvidia-smi (e lança OperationCanceledException); o tempo limite é 10 s.</remarks>
+    public static async Task<List<GpuSensor>?> ReadNvidiaAsync(CancellationToken ct = default)
     {
         try
         {
-            var r = await Shell.RunAsync("nvidia-smi", "--query-gpu=name,temperature.gpu,fan.speed,power.draw,utilization.gpu --format=csv,noheader,nounits", 10_000);
+            var r = await Shell.RunAsync("nvidia-smi", "--query-gpu=name,temperature.gpu,fan.speed,power.draw,utilization.gpu --format=csv,noheader,nounits", 10_000, ct: ct);
             return r.Ok ? ParseNvidiaSmi(r.StdOut) : null;
         }
         catch (System.ComponentModel.Win32Exception) { return new(); } // o nvidia-smi não existe: não há placa NVIDIA (ou driver)
+        catch (OperationCanceledException) { throw; }
         catch { return null; }
     }
 

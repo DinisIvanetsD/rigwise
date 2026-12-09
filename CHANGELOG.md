@@ -6,8 +6,15 @@
 - **Início novo**: cartões ao vivo do processador, placa gráfica, memória e disco, com um mini-gráfico dos últimos
   2 minutos. Quando um sensor não existe ou falha, o cartão diz porquê (por exemplo, "falta administrador") em vez
   de mostrar um valor inventado.
-- **Uso da placa gráfica em AMD e Intel**, pelos mesmos contadores do Gestor de Tarefas. A temperatura continua só
-  nas NVIDIA.
+- **Uso da placa gráfica em AMD e Intel**, pelos mesmos contadores do Gestor de Tarefas.
+- **Temperatura da placa AMD e Intel** pelo LibreHardwareMonitor (sem administrador). Só se mostra um valor entre
+  1 e 120 °C; se o driver não o dá, o cartão diz isso em vez de mostrar 0. Ainda não foi testada em hardware real.
+- **Uma só leitura da placa gráfica** para o Início e o Centro de saúde (`GpuMonitor`): sem `nvidia-smi` duplicado,
+  com cache de 4 s e aviso quando a leitura falha.
+- **Cancelamento a sério**: ao sair do Início ou minimizar, o `nvidia-smi` é terminado (com os processos filhos) e as
+  consultas ao WMI têm tempo limite de 3 s. Uma leitura cancelada não é uma falha e nunca chega ao ecrã.
+- **A janela cabe no ecrã com escala 125% a 175%** (o tamanho mínimo passava da área de trabalho em ecrãs 1080p
+  a 175% e em portáteis 1366×768 a 125%).
 - **Saúde do PC**: anel com a pontuação, barra e passo atual durante a análise, e aviso de "pontuação parcial"
   quando alguma verificação não conseguiu correr (essas não contam como "está bem").
 - **Centro de saúde**: discos, estabilidade, temperaturas, bateria e RAM numa só página.
@@ -20,6 +27,8 @@
   - Um "desligou-se de repente" (pode ser falta de luz) já não conta como um ecrã azul.
   - A temperatura do processador já não aparece a 17 °C por causa de um sensor ACPI falso.
   - Com administrador e PawnIO, a temperatura do processador é lida mais depressa.
+  - Depois de atualizar, a versão em "Aplicações instaladas" do Windows ficava na da primeira instalação; agora
+    acompanha a app.
 
 ## 0.11.0
 - **Recuperar ficheiros** (Limpar › Disco): acha ficheiros apagados que ainda não foram escritos por cima, em discos

@@ -22,13 +22,17 @@ public static class DiagnosticsEngine
     /// <summary>Quantas verificações o diagnóstico faz (para mostrar "x de y").</summary>
     public static int CheckCount => Checks.Count;
 
-    public static async Task<List<Finding>> RunAsync(IProgress<string>? progress = null, CancellationToken ct = default, IProgress<double>? fraction = null)
+    public static Task<List<Finding>> RunAsync(IProgress<string>? progress = null, CancellationToken ct = default, IProgress<double>? fraction = null) =>
+        RunChecksAsync(Checks, progress, ct, fraction);
+
+    /// <summary>Corre estas verificações (os testes passam verificações próprias, ex.: uma que falha).</summary>
+    public static async Task<List<Finding>> RunChecksAsync(IReadOnlyList<IDiagnosticCheck> checks, IProgress<string>? progress = null, CancellationToken ct = default, IProgress<double>? fraction = null)
     {
         var all = new List<Finding>();
-        for (var i = 0; i < Checks.Count; i++)
+        for (var i = 0; i < checks.Count; i++)
         {
-            var check = Checks[i];
-            fraction?.Report((double)i / Checks.Count);
+            var check = checks[i];
+            fraction?.Report((double)i / checks.Count);
             progress?.Report($"A verificar: {check.Name}…");
             try
             {

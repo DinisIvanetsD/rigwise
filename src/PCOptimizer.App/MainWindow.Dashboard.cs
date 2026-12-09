@@ -108,6 +108,7 @@ public partial class MainWindow
     readonly CpuSampler _dashCpu = new();
     bool _sensorsBusy, _activityBusy, _activityDirty = true;
     readonly DispatcherTimer _sensorTimer = new() { Interval = TimeSpan.FromSeconds(5) };
+    CancellationTokenSource? _sensorCts;
 
     async void StartDashboard()
     {
@@ -137,6 +138,9 @@ public partial class MainWindow
         {
             if (Tabs.SelectedItem == HomeTab && IsVisible && WindowState != WindowState.Minimized) await RefreshSensorsAsync();
         };
+        // sair do Início ou minimizar cancela a leitura em curso (o nvidia-smi é terminado se mais ninguém a quiser)
+        Tabs.SelectionChanged += (_, e) => { if (e.OriginalSource == Tabs && Tabs.SelectedItem != HomeTab) _sensorCts?.Cancel(); };
+        StateChanged += (_, _) => { if (WindowState == WindowState.Minimized) _sensorCts?.Cancel(); };
         _sensorTimer.Start();
         await RefreshSensorsAsync();
     }
@@ -152,9 +156,11 @@ public partial class MainWindow
         try
         {
             var hw = _hw;
+            var ct = (_sensorCts = new CancellationTokenSource()).Token;
+            // o CPU lê-se dentro da app (contadores do Windows com tempo limite de 3 s e LibreHardwareMonitor): não se
+            // interrompe a meio, mas se o Início for fechado entretanto o resultado não se mostra
             var cpuTask = Task.Run(() => CpuThermal.Read(hw.CpuBaseGHz));
-            var nvTask = Sensors.ReadNvidiaAsync();
-            var engineTask = Task.Run(GpuEngine.Read);
+            var gpuTask = GpuMonitor.Shared.GetAsync(null, ct);
             var cpuLoad = _dashCpu.Sample();
             var mem = SystemInfo.GetMemory();
 
@@ -164,18 +170,24 @@ public partial class MainWindow
             _ramCard.Level = Dashboard.RamLoad(mem.LoadPercent);
             RefreshDisk();
 
-            try { ShowCpu(await cpuTask); }
+            try
+            {
+                var cpu = await cpuTask;
+                if (!ct.IsCancellationRequested) ShowCpu(cpu);
+            }
             catch (Exception ex) { App.Log(ex); _cpuCard.Detail = Loc.T("Temperatura: a leitura falhou"); _cpuCard.Level = Severity.Info; }
 
-            List<GpuSensor>? nv = null;
-            double? engine = null;
-            try { nv = await nvTask; } catch (Exception ex) { App.Log(ex); }
-            try { engine = await engineTask; } catch (Exception ex) { App.Log(ex); }
-            // saiu-se do Início entretanto: as leituras já não interessam (não se mostram valores de outro momento)
-            if (Tabs.SelectedItem == HomeTab) ShowGpu(nv, engine);
+            // cancelar (saiu-se do Início ou minimizou-se) não é uma falha do sensor: não se mostra nada nem se regista
+            try { ShowGpu(await gpuTask); }
+            catch (OperationCanceledException) { }
         }
         catch (Exception ex) { App.Log(ex); }
-        finally { _sensorsBusy = false; }
+        finally
+        {
+            _sensorCts?.Dispose();
+            _sensorCts = null;
+            _sensorsBusy = false;
+        }
     }
 
     void ShowCpu(CpuState cpu)
@@ -193,35 +205,35 @@ public partial class MainWindow
     }
 
     /// <summary>
-    /// O uso vem do nvidia-smi nas placas NVIDIA e dos contadores do Windows nas outras (AMD, Intel). A temperatura
-    /// só existe com o nvidia-smi. Lista vazia = não é NVIDIA; null = o nvidia-smi existe mas falhou agora.
+    /// A placa vem do GpuMonitor (a mesma leitura do Centro de saúde e de O meu PC): NVIDIA pelo nvidia-smi, AMD e
+    /// Intel pelo LibreHardwareMonitor; o uso, se a placa não o der, pelos contadores do Windows.
     /// </summary>
-    void ShowGpu(List<GpuSensor>? nv, double? engine)
+    void ShowGpu(GpuSnapshot s)
     {
-        var g = nv?.FirstOrDefault();
-        double? load = g?.LoadPercent ?? engine;
-        if (load is double l) _gpuCard.Reading(l, $"{l:N0}%");
+        var g = s.Primary;
+        if (s.Load is double l) _gpuCard.Reading(l, $"{l:N0}%");
 
         if (g is not null)
         {
             _gpuCard.Model = g.Name;
             var gp = new List<string>();
             if (g.TempC is int gt) gp.Add($"{gt} °C");
+            else gp.Add(Loc.T("temperatura: o driver não a dá"));
             if (g.PowerW is double w) gp.Add($"{w:0} W");
             if (g.FanPercent is int f) gp.Add(Loc.T($"ventoinha {f}%"));
-            _gpuCard.Detail = gp.Count > 0 ? string.Join(" · ", gp) : Loc.T("temperatura: sem leitura");
+            _gpuCard.Detail = string.Join(" · ", gp);
             _gpuCard.Level = Dashboard.GpuTemp(g.TempC);
         }
-        else if (nv is null)
+        else if (s.AnyFailed)
         {
-            // a NVIDIA respondia e deixou de responder: não se confunde com "não é NVIDIA"
-            if (load is null) _gpuCard.Missed(Loc.T("A leitura da placa falhou"));
-            else { _gpuCard.Detail = Loc.T("Temperatura: a leitura da NVIDIA falhou agora"); _gpuCard.Level = Severity.Info; }
+            // uma fonte que respondia deixou de responder: não se confunde com "esta placa não dá"
+            if (s.Load is null) _gpuCard.Missed(Loc.T("A leitura da placa falhou"));
+            else { _gpuCard.Detail = Loc.T("Temperatura: a leitura falhou agora"); _gpuCard.Level = Severity.Info; }
         }
-        else if (load is null) _gpuCard.Missed(Loc.T("O Windows não dá o uso desta placa"));
+        else if (s.Load is null) _gpuCard.Missed(Loc.T("O Windows não dá o uso desta placa"));
         else
         {
-            _gpuCard.Detail = Loc.T("Temperatura: o Windows só a dá em placas NVIDIA");
+            _gpuCard.Detail = Loc.T("Temperatura: o driver desta placa não a dá");
             _gpuCard.Level = Severity.Info;
         }
     }

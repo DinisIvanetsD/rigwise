@@ -28,6 +28,45 @@ public partial class MainWindow
         if (S.WindowMaximized) WindowState = WindowState.Maximized;
     }
 
+    // o tamanho de desenho da janela (em unidades do Windows, que crescem com a escala)
+    const double DesignMinWidth = 1040, DesignMinHeight = 640;
+
+    /// <summary>
+    /// O tamanho mínimo e o atual nunca passam da área livre do ecrã. Com a escala do Windows alta o ecrã "encolhe":
+    /// 1920×1080 a 200% são 960×540, e um portátil 1366×768 a 125% são 1093×614. Sem isto o fundo da janela ficava
+    /// fora do ecrã.
+    /// </summary>
+    void FitToWorkArea(Rect work)
+    {
+        if (work.Width <= 0 || work.Height <= 0) return;
+        MinWidth = Math.Min(DesignMinWidth, work.Width);
+        MinHeight = Math.Min(DesignMinHeight, work.Height);
+        if (Width > work.Width) Width = work.Width;
+        if (Height > work.Height) Height = work.Height;
+        if (WindowStartupLocation == WindowStartupLocation.Manual)
+        {
+            if (Left + Width > work.Right) Left = Math.Max(work.Left, work.Right - Width);
+            if (Top + Height > work.Bottom) Top = Math.Max(work.Top, work.Bottom - Height);
+        }
+    }
+
+    /// <summary>A janela passou para um ecrã com outra escala (ou a escala mudou): volta a caber na área livre desse ecrã.</summary>
+    void FitToScreen(System.Windows.DpiScale dpi)
+    {
+        var handle = new System.Windows.Interop.WindowInteropHelper(this).Handle;
+        if (handle == IntPtr.Zero) return;
+        var px = System.Windows.Forms.Screen.FromHandle(handle).WorkingArea; // em píxeis
+        var w = px.Width / dpi.DpiScaleX;
+        var h = px.Height / dpi.DpiScaleY;
+        MinWidth = Math.Min(DesignMinWidth, w);
+        MinHeight = Math.Min(DesignMinHeight, h);
+        if (WindowState == WindowState.Normal)
+        {
+            if (Width > w) Width = w;
+            if (Height > h) Height = h;
+        }
+    }
+
     void SaveWindowBounds()
     {
         var b = WindowState == WindowState.Normal ? new Rect(Left, Top, Width, Height) : RestoreBounds;

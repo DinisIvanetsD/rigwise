@@ -23,6 +23,9 @@ public static class CpuThermal
     /// <summary>A partir daqui a maioria dos processadores começa a abrandar para arrefecer.</summary>
     public const int HotC = 95;
 
+    /// <summary>Os contadores de desempenho respondem em ~0,1 s; um WMI encravado não prende a leitura mais do que isto.</summary>
+    static readonly TimeSpan WmiTimeout = TimeSpan.FromSeconds(3);
+
     public static CpuState Read(double baseGHz)
     {
         double? speed = null;
@@ -32,7 +35,7 @@ public static class CpuThermal
             var perf = Convert.ToDouble(o["PercentProcessorPerformance"] ?? 0);
             if (perf > 0 && baseGHz > 0) speed = baseGHz * perf / 100;
             limit = Convert.ToInt32(o["PercentPerformanceLimit"] ?? 100);
-        });
+        }, WmiTimeout);
 
         var thermalLimit = 100;
         var throttling = false;
@@ -44,7 +47,7 @@ public static class CpuThermal
             var k = Convert.ToInt32(o["Temperature"] ?? 0); // em Kelvin; 0 = o firmware não preenche
             if (ZoneThrottling(k, passive, Convert.ToInt32(o["ThrottleReasons"] ?? 0))) throttling = true;
             if (ZoneTempC(k) is int c) temp = Math.Max(temp ?? 0, c);
-        });
+        }, WmiTimeout);
 
         temp ??= LibreTemp();
         return new CpuState(speed, Math.Clamp(limit, 0, 100), Math.Clamp(thermalLimit, 0, 100), throttling || temp >= HotC, temp);
