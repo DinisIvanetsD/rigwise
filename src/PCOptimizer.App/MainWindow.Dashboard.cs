@@ -37,17 +37,19 @@ public sealed class HwCardVm : Observable
         set
         {
             Set(ref _level, value);
-            Status = value switch
-            {
-                Severity.Ok => Loc.T("Bom"),
-                Severity.Warning => Loc.T("Atenção"),
-                Severity.Critical => Loc.T("Crítico"),
-                _ => Loc.T("Sem sensor"),
-            };
+            Status = LevelText(value);
             Raise(nameof(StatusBrush));
             Raise(nameof(StatusSoft));
         }
     }
+
+    public static string LevelText(Severity level) => level switch
+    {
+        Severity.Ok => Loc.T("Bom"),
+        Severity.Warning => Loc.T("Atenção"),
+        Severity.Critical => Loc.T("Crítico"),
+        _ => Loc.T("Sem sensor"),
+    };
 
     public SolidColorBrush StatusBrush => Palette.For(_level);
     public SolidColorBrush StatusSoft => Palette.Soft(_level);
@@ -219,6 +221,7 @@ public partial class MainWindow
 
             var list = items.OrderByDescending(i => i.When).Take(7).Select(i => i.Vm).ToList();
             ActivityList.ItemsSource = list;
+            ActivityEmpty.Text = Loc.T("Nada nos últimos 14 dias.");
             ActivityEmpty.Visibility = list.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         }
         catch (Exception ex)

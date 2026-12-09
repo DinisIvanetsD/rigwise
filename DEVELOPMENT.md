@@ -15,7 +15,8 @@ Em **Definições › Instalar no PC** instala-se para o utilizador (Menu Inicia
 
 | Aba | O que faz |
 |---|---|
-| 🏠 **Início** | Saúde do PC com o porquê de cada ponto, gráfico da evolução, "o que fazer agora" e a tabela **antes/depois** (arranque, RAM, programas no arranque, ping, espaço). |
+| 🏠 **Início** | Cartões de **CPU, GPU, RAM e disco ao vivo**, saúde do PC com gráfico da evolução, ações rápidas, recomendações, atividade recente e a tabela **antes/depois** (arranque, RAM, programas no arranque, ping, espaço). |
+| ❤ **Centro de saúde** | Discos (SMART), temperaturas do CPU e da GPU, estabilidade do Windows (ecrãs azuis, desligares, crashes) e bateria num só sítio, mais o teste de RAM. Só lê. |
 | 🔍 **Diagnóstico** | RAM, CPU, discos (SMART), **ecrãs azuis com análise dos minidumps** (o driver que estava a correr, ou se aponta para a RAM), desligares súbitos, erros WHEA, apps que crasham, drivers, quebras de rede por falta de portas. |
 | ⚡ **Otimização** | Perfis Gaming, Rede, Vídeo, Música, Desktop. Cada ajuste guarda o estado original e pode ser revertido. |
 | 🔧 **Drivers** | Dispositivos sem driver ou com erro, drivers do Windows Update, **descarregar e instalar** versões novas das fontes oficiais (NVIDIA, AMD, Catálogo do Microsoft Update) com verificação da assinatura, limpeza de versões antigas. |
@@ -59,6 +60,14 @@ tests/
 build/
   publish.ps1         testes + ZIP para as Releases (-Release cria a Release no GitHub)
 ```
+
+### Interface (desde a 0.12)
+
+- **Continua WPF**, não Electron. Uma reescrita em Electron + React obrigava a refazer ~10 mil linhas de interface e a pôr uma ponte IPC até um processo .NET com administrador, e a app ficava >100 MB. A interface chama o Core diretamente, no mesmo processo.
+- **Cores e estilos** em `App.xaml` (`BgBrush`, `CardBrush`, `AccentBrush` #2878FF, `SideNavButton`, `Icon`…) e as cores usadas no código em `Palette` (`ViewModels.cs`). Ícones: fonte *Segoe Fluent Icons* (Windows 11), com *Segoe MDL2 Assets* de reserva (Windows 10). Letra: Inter se estiver instalada, senão Segoe UI Variable.
+- **Menu lateral**: `MainWindow.Areas.cs` liga cada área às abas que já existiam (uma área com várias abas mostra separadores por cima).
+- **Início**: `MainWindow.Dashboard.cs` (cartões ao vivo, cabeçalho, atividade recente). CPU e RAM vêm do `ResourceMonitor`; temperatura do CPU, GPU (nvidia-smi) e disco são lidos de 5 em 5 s **só com o Início à vista**. Os limites Bom/Atenção/Crítico estão em `Core/Hardware/Dashboard.cs`, com testes, e são os mesmos do resto da app.
+- **Nunca inventar valores**: sem leitura (ex.: temperatura do CPU sem PawnIO, GPU que não é NVIDIA) o cartão mostra "—" / "Sem sensor".
 
 Os dados ficam em `%LOCALAPPDATA%\PCOptimizer` (histórico, definições, backups dos ajustes, medições).
 

@@ -94,6 +94,7 @@ public partial class MainWindow
         else if (tab == NetworkTab) { await RefreshQosAsync(); RefreshSyncStatus(); }
         else if (tab == FpsTab) { RefreshFpsCard(); LoadReplays(); }
         else if (tab == ComponentsTab) await LoadComponentsAsync();
+        else if (tab == HealthTab) await LoadHealthCenterAsync();
     }
 
     // ------------------------------------------------------------------ animação ao mudar de página

@@ -230,6 +230,9 @@ public partial class MainWindow
             case "history":
                 Tabs.SelectedItem = HistoryTab;
                 break;
+            case "health":
+                Tabs.SelectedItem = HealthTab;
+                break;
             case "gaming":
                 Tabs.SelectedItem = OptimizeTab;
                 ProfileList.SelectedItem = _profiles.FirstOrDefault(p => p.Profile.Id == "gaming") ?? _profiles.FirstOrDefault();

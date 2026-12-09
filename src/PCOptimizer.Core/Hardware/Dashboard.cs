@@ -1,4 +1,5 @@
 using System.Management;
+using PCOptimizer.Core.Storage;
 using PCOptimizer.Core.Util;
 
 namespace PCOptimizer.Core.Hardware;
@@ -44,6 +45,28 @@ public static class Dashboard
     /// <summary>Os mesmos limites do DiskCheck para o disco do Windows.</summary>
     public static Severity SystemDiskFree(double freePercent, double freeGb) =>
         freePercent < 10 || freeGb < 10 ? Severity.Critical : freePercent < 15 ? Severity.Warning : Severity.Ok;
+
+    /// <summary>Ecrãs azuis e desligares de repente no período: um já é para ver, três já é um padrão.</summary>
+    public static Severity Stability(int systemCrashes) =>
+        systemCrashes >= 3 ? Severity.Critical : systemCrashes >= 1 ? Severity.Warning : Severity.Ok;
+
+    /// <summary>O estado SMART que o Windows dá ao disco (ver <see cref="DiskHealthInfo.Level"/>).</summary>
+    public static Severity Disk(HealthLevel level) => level switch
+    {
+        HealthLevel.Bad => Severity.Critical,
+        HealthLevel.Warning => Severity.Warning,
+        HealthLevel.Good => Severity.Ok,
+        _ => Severity.Info,
+    };
+
+    /// <summary>Os mesmos limites do aviso da bateria nos Componentes.</summary>
+    public static Severity BatteryHealth(int? percent) => percent switch
+    {
+        null => Severity.Info,
+        < Battery.ReplacePercent => Severity.Critical,
+        < Battery.WornPercent => Severity.Warning,
+        _ => Severity.Ok,
+    };
 
     /// <summary>Adaptadores que não são uma placa gráfica de verdade (ecrã básico, ambiente de trabalho remoto, ecrãs virtuais).</summary>
     public static bool IsVirtualGpu(string name) =>

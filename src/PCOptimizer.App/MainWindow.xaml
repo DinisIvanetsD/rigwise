@@ -292,7 +292,7 @@
                         <TextBlock Text="Otimizar o PC" FontWeight="SemiBold" FontSize="12.5" Margin="0,8,0,0" HorizontalAlignment="Center"/>
                       </StackPanel>
                     </Button>
-                    <Button Click="HomeShortcut_Click" Tag="ram" Margin="0,0,8,8" Padding="10,12">
+                    <Button Click="HomeShortcut_Click" Tag="health" Margin="0,0,8,8" Padding="10,12">
                       <StackPanel>
                         <TextBlock Style="{StaticResource Icon}" Text="&#xE95E;" FontSize="20" Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Center"/>
                         <TextBlock Text="Verificar a saúde" FontWeight="SemiBold" FontSize="12.5" Margin="0,8,0,0" HorizontalAlignment="Center"/>
@@ -387,7 +387,7 @@
                     <Button DockPanel.Dock="Right" Content="Histórico →" Click="HomeShortcut_Click" Tag="history" Padding="10,4" Margin="0"/>
                     <TextBlock Text="Atividade recente" Style="{StaticResource H2}" Margin="0" VerticalAlignment="Center"/>
                   </DockPanel>
-                  <TextBlock x:Name="ActivityEmpty" Text="Nada nos últimos 14 dias." Style="{StaticResource Muted}" Visibility="Collapsed"/>
+                  <TextBlock x:Name="ActivityEmpty" Text="A carregar…" Style="{StaticResource Muted}"/>
                   <ItemsControl x:Name="ActivityList">
                     <ItemsControl.ItemTemplate>
                       <DataTemplate>
@@ -1708,6 +1708,50 @@
             </ScrollViewer>
           </DockPanel>
         </Grid>
+      </TabItem>
+
+      <!-- ===================== CENTRO DE SAÚDE (MainWindow.Health.cs) ===================== -->
+      <TabItem Header="Centro de saúde" x:Name="HealthTab" Tag="Discos, temperaturas, estabilidade e bateria num só sítio.">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+          <StackPanel Margin="8,16,8,16">
+            <Border Style="{StaticResource Card}">
+              <DockPanel>
+                <Button x:Name="HealthRefreshButton" DockPanel.Dock="Right" Content="↻  Verificar outra vez" Click="HealthRefresh_Click"
+                        Style="{StaticResource PrimaryButton}" Margin="0" VerticalAlignment="Center"/>
+                <StackPanel>
+                  <TextBlock x:Name="HealthSummary" Text="A verificar…" Style="{StaticResource H2}"/>
+                  <TextBlock Style="{StaticResource Muted}" Text="Só lê, não muda nada. Os valores vêm do Windows: SMART dos discos, registos de erros e sensores."/>
+                </StackPanel>
+              </DockPanel>
+            </Border>
+            <ItemsControl x:Name="HealthChecks" Margin="0,0,-12,0">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Border Style="{StaticResource Card}" Margin="0,0,12,12">
+                    <DockPanel>
+                      <Button DockPanel.Dock="Bottom" Content="{Binding ActionLabel}" Tag="{Binding Tab}" Click="HealthGo_Click"
+                              HorizontalAlignment="Left" Padding="10,5" Margin="0,12,0,0"/>
+                      <DockPanel DockPanel.Dock="Top">
+                        <Border DockPanel.Dock="Left" Width="34" Height="34" CornerRadius="9" Background="{StaticResource AccentSoftBrush}">
+                          <TextBlock Style="{StaticResource Icon}" Text="{Binding Glyph}" Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Center"/>
+                        </Border>
+                        <Border DockPanel.Dock="Right" CornerRadius="9" Padding="8,2" VerticalAlignment="Center" Background="{Binding StatusSoft}">
+                          <TextBlock Text="{Binding Status}" Foreground="{Binding StatusBrush}" FontSize="11" FontWeight="SemiBold"/>
+                        </Border>
+                        <TextBlock Text="{Binding Title}" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" Margin="10,0,8,0"
+                                   TextTrimming="CharacterEllipsis" ToolTip="{Binding Title}"/>
+                      </DockPanel>
+                      <TextBlock Text="{Binding Detail}" Style="{StaticResource Muted}" FontSize="12.5" Margin="0,12,0,0"/>
+                    </DockPanel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </ScrollViewer>
       </TabItem>
 
       <!-- ===================== TESTE DE RAM ===================== -->

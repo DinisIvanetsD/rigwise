@@ -16,7 +16,7 @@ public partial class MainWindow
         ("games", new[] { "FpsTab" }),
         ("analyze", new[] { "DiagTab" }),
         ("optimize", new[] { "OptimizeTab", "StartupTab", "AppsTab" }),
-        ("health", new[] { "RamTab" }),
+        ("health", new[] { "HealthTab", "RamTab" }),
         ("storage", new[] { "StorageTab" }),
         ("network", new[] { "NetworkTab" }),
         ("drivers", new[] { "DriversTab" }),

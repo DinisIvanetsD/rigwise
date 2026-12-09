@@ -778,6 +778,7 @@ public partial class MainWindow : Window
         if (Tabs.SelectedItem == AppsTab) _ = EnsureAppsTabLoadedAsync();
         if (Tabs.SelectedItem == DiagTab && RecHistory.ItemsSource is null) LoadRecordings();
         if (Tabs.SelectedItem == ComponentsTab) _ = EnsureComponentsLoadedAsync();
+        if (Tabs.SelectedItem == HealthTab && !_healthLoaded) _ = LoadHealthCenterAsync();
 
         // manter o menu sincronizado quando a página muda por código (ex.: "Ver programas de arranque")
         SyncNav();

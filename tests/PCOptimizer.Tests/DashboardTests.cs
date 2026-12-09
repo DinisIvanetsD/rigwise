@@ -1,5 +1,6 @@
 using PCOptimizer.Core;
 using PCOptimizer.Core.Hardware;
+using PCOptimizer.Core.Storage;
 using Xunit;
 
 namespace PCOptimizer.Tests;
@@ -32,6 +33,26 @@ public class DashboardTests
     [InlineData(9, 60, Severity.Critical)]
     [InlineData(30, 8, Severity.Critical)] // disco pequeno: menos de 10 GB livres já é crítico
     public void SystemDisk_levels(double pct, double gb, Severity expected) => Assert.Equal(expected, Dashboard.SystemDiskFree(pct, gb));
+
+    [Theory]
+    [InlineData(0, Severity.Ok)]
+    [InlineData(1, Severity.Warning)]
+    [InlineData(3, Severity.Critical)]
+    public void Stability_levels(int crashes, Severity expected) => Assert.Equal(expected, Dashboard.Stability(crashes));
+
+    [Theory]
+    [InlineData(HealthLevel.Good, Severity.Ok)]
+    [InlineData(HealthLevel.Warning, Severity.Warning)]
+    [InlineData(HealthLevel.Bad, Severity.Critical)]
+    [InlineData(HealthLevel.Unknown, Severity.Info)]
+    public void Disk_levels(HealthLevel level, Severity expected) => Assert.Equal(expected, Dashboard.Disk(level));
+
+    [Theory]
+    [InlineData(null, Severity.Info)]
+    [InlineData(97, Severity.Ok)]
+    [InlineData(70, Severity.Warning)]
+    [InlineData(50, Severity.Critical)]
+    public void Battery_levels(int? pct, Severity expected) => Assert.Equal(expected, Dashboard.BatteryHealth(pct));
 
     [Theory]
     [InlineData("Microsoft Basic Display Adapter", true)]
