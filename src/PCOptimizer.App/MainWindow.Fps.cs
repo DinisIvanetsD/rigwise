@@ -49,7 +49,8 @@ public partial class MainWindow
     {
         EndCapture(); // nunca duas capturas: o Dispose de uma antiga fecharia a sessão ETW da nova
         GameFps.Text = GameLow1.Text = "--";
-        if (PerfLogAccess.Current != FpsAccess.Ready) return;
+        // o modo de capturas corre ao lado da app instalada: a sessão ETW "Rigwise" é uma só e pararia a medição dela
+        if (PerfLogAccess.Current != FpsAccess.Ready || ScreenshotMode) return;
         // só com um jogo a medir, para não roubar o Ctrl+Shift+F às outras apps o resto do tempo
         RegisterHotKey(new WindowInteropHelper(this).Handle, FpsHotkeyId, 0x0002 | 0x0004 | 0x4000 /* Ctrl | Shift | sem repetição */, 0x46 /* F */);
 
