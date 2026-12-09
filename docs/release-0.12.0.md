@@ -32,7 +32,7 @@ Legenda: **Verificado** = visto a funcionar; **Parcial** = parte vista; **Não v
 | Testes automáticos | **Verificado** | 384 de 384 |
 | Traduções PT/EN | **Verificado** | `i18n.py missing` = 0, agora dentro dos testes |
 | Pontuação de saúde com falhas | **Verificado** | testes: 94 com uma verificação falhada; sem nenhuma, "—" |
-| Escala 100/125/150/175% neste PC (1080p) | **Parcial** | área de trabalho mudou como esperado e a janela cabe em todas (medido); as capturas do ecrã apanharam o jogo em primeiro plano, por isso o aspeto fino só foi visto nas capturas da própria app a 1536×816, 1280×672, 1097×569 e 960×492 |
+| Escala 100/125/150/175% neste PC (1080p) | **Verificado** | escala do Windows mudada a sério e reposta a 100%: a janela cabe em todas (medido) e as capturas do ecrã inteiro mostram texto nítido, nada cortado; a 150% o nome do CPU e "falta administrador" encurtam com "…"; a 175% os cartões passam a 2 colunas |
 | Escala 200% | **Bloqueado** | o Windows não oferece 200% neste monitor (máximo 175%); coberto só pelo tamanho efetivo 960×492 |
 | Matriz de hardware | **Parcial** | ver `docs/hardware-matrix-0.12.0.md`: só AMD + NVIDIA (este PC) |
 | Temperatura CPU com PawnIO | **Não verificado** | precisa de administrador + PawnIO |
