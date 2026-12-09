@@ -1,6 +1,6 @@
 ﻿# Novidades
 
-## 0.12.0 (por lançar)
+## 0.12.0
 - **Novo visual**: menu lateral, fundo escuro com azul elétrico e a letra Inter, que vem dentro da app (funciona
   sem internet). As páginas são as mesmas; só mudou o sítio onde estão.
 - **Início novo**: cartões ao vivo do processador, placa gráfica, memória e disco, com um mini-gráfico dos últimos

@@ -40,7 +40,7 @@ Legenda: **Verificado** = visto a funcionar; **Parcial** = parte vista; **Não v
 
 ### Problema por explicar
 
-Numa corrida da desinstalação feita por script (cliques por automação que, segundo o próprio script, não encontraram botões) a pasta de dados foi apagada, apesar de ninguém ter respondido "Sim" a "Apagar também os dados". Repeti duas vezes à mão, com os 5 ficheiros de dados e os diálogos a esperar resposta: os dados ficaram sempre. O código (`Installer.Uninstall(removeData)`) só apaga os dados com "Sim". Não consegui reproduzir nem explicar a primeira corrida; fica registado como **por explicar**, não como resolvido.
+Numa corrida da desinstalação feita por script (cliques por automação que, segundo o próprio script, não encontraram botões) a pasta de dados foi apagada, apesar de ninguém ter respondido "Sim" a "Apagar também os dados". Repeti duas vezes à mão, com os 5 ficheiros de dados e os diálogos a esperar resposta: os dados ficaram sempre. O código (`Installer.Uninstall(removeData)`) só apaga os dados com "Sim". Repeti depois **o mesmo script, sem mudanças**, numa Sandbox nova com os 5 ficheiros: os diálogos ficaram à espera de resposta e os dados ficaram todos. Não se reproduz. O segundo diálogo tem "Não" como botão por omissão (Enter não apaga), por isso apagar exige um clique em "Sim". A explicação mais provável é um clique humano na janela da Sandbox, que estava no ecrã, mas isso não ficou provado.
 
 ## Passos feitos nesta ronda
 
