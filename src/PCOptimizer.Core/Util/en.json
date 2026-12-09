@@ -2265,5 +2265,21 @@
  "A carregar…": "Loading…",
  "Discos, temperaturas, estabilidade e bateria num só sítio.": "Drives, temperatures, stability and battery in one place.",
  "↻  Verificar outra vez": "↻  Check again",
- "Só lê, não muda nada. Os valores vêm do Windows: SMART dos discos, registos de erros e sensores.": "Read-only, changes nothing. Values come from Windows: drive SMART, error logs and sensors."
+ "Só lê, não muda nada. Os valores vêm do Windows: SMART dos discos, registos de erros e sensores.": "Read-only, changes nothing. Values come from Windows: drive SMART, error logs and sensors.",
+ "{0} · última leitura há {1:N0} s": "{0} · last reading {1:N0} s ago",
+ "Temperatura: a leitura falhou": "Temperature: reading failed",
+ "temp.: falta administrador": "temp.: needs administrator",
+ "temp.: falta o PawnIO": "temp.: needs PawnIO",
+ "temp.: indisponível": "temp.: unavailable",
+ "temperatura: sem leitura": "temperature: no reading",
+ "A leitura da placa falhou": "Reading the card failed",
+ "Temperatura: a leitura da NVIDIA falhou agora": "Temperature: the NVIDIA reading just failed",
+ "O Windows não dá o uso desta placa": "Windows doesn't report this card's usage",
+ "Temperatura: o Windows só a dá em placas NVIDIA": "Temperature: Windows only reports it on NVIDIA cards",
+ "A análise falhou: tenta outra vez": "The scan failed: try again",
+ "Ainda sem diagnóstico": "No scan yet",
+ "{0} ecrã(s) azul(is) · {1} desligar(es) de repente (pode ser falta de luz) · {2} programa(s) fecharam com erro · {3}": "{0} blue screen(s) · {1} sudden shutdown(s) (may be a power cut) · {2} program(s) closed with an error · {3}",
+ "Pontuação parcial: {0} de {1} verificações feitas. As que falharam não contam como problema nem como \"está bem\".": "Partial score: {0} of {1} checks done. The ones that failed count neither as a problem nor as \"fine\".",
+ "A análise falhou": "The scan failed",
+ "A análise falhou: ": "The scan failed: "
 }

@@ -50,7 +50,7 @@ public static class DiskHealth
               $r = $_ | Get-StorageReliabilityCounter -ErrorAction SilentlyContinue
               $letters = @(Get-Partition -DiskNumber $_.DeviceId -ErrorAction SilentlyContinue | Where-Object DriveLetter | ForEach-Object { [string]$_.DriveLetter })
               [pscustomobject]@{ Name = $_.FriendlyName; Status = [string]$_.HealthStatus; Temp = $r.Temperature; Wear = $r.Wear; Hours = $r.PowerOnHours
-                                 Errors = ([long]$r.ReadErrorsUncorrected + [long]$r.WriteErrorsUncorrected); Letters = $letters }
+                                 Errors = $(if ($r) { [long]$r.ReadErrorsUncorrected + [long]$r.WriteErrorsUncorrected } else { $null }); Letters = $letters }
             } | ConvertTo-Json -Compress -Depth 3
             """;
         try { return Parse((await Shell.PowerShellAsync(script, 30_000)).StdOut); }

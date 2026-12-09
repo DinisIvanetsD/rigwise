@@ -30,6 +30,9 @@ public sealed class Finding
     public required string Description { get; init; }
     public List<FixAction> Actions { get; init; } = new();
 
+    /// <summary>A verificação não correu (erro): não conta como "está bem" nem como problema.</summary>
+    public bool Unverified { get; init; }
+
     /// <summary>A app já avisa este problema por outro caminho: a manutenção não repete a notificação.</summary>
     public bool NotifiedElsewhere { get; init; }
 }

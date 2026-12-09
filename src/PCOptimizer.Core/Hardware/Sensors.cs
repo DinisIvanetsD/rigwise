@@ -14,14 +14,18 @@ public static class Sensors
     /// <summary>A partir daqui a placa NVIDIA começa a baixar a velocidade para arrefecer.</summary>
     public const int GpuHotC = 83;
 
-    public static async Task<List<GpuSensor>> NvidiaAsync()
+    public static async Task<List<GpuSensor>> NvidiaAsync() => await ReadNvidiaAsync() ?? new();
+
+    /// <summary>Lista vazia = não há NVIDIA (sem nvidia-smi); null = há nvidia-smi mas a leitura falhou agora.</summary>
+    public static async Task<List<GpuSensor>?> ReadNvidiaAsync()
     {
         try
         {
             var r = await Shell.RunAsync("nvidia-smi", "--query-gpu=name,temperature.gpu,fan.speed,power.draw,utilization.gpu --format=csv,noheader,nounits", 10_000);
-            return r.Ok ? ParseNvidiaSmi(r.StdOut) : new();
+            return r.Ok ? ParseNvidiaSmi(r.StdOut) : null;
         }
-        catch { return new(); } // sem NVIDIA (ou sem o nvidia-smi)
+        catch (System.ComponentModel.Win32Exception) { return new(); } // o nvidia-smi não existe: não há placa NVIDIA (ou driver)
+        catch { return null; }
     }
 
     /// <summary>"NVIDIA GeForce RTX 3060 Ti, 85, 99, 149.18, 58" (os valores em falta vêm como "[N/A]").</summary>

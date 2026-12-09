@@ -22,6 +22,9 @@ public sealed class TodoVm
         .Select(l => l.TrimStart('•', ' '))
         .FirstOrDefault(l => l.Length > 0 && !l.EndsWith(':')) ?? "";
     public SolidColorBrush Brush => Finding.Severity == Severity.Critical ? Palette.Critical : Palette.Warning;
+    public SolidColorBrush Soft => Palette.Soft(Finding.Severity);
+    public string Glyph => Finding.Severity == Severity.Critical ? "\uEA39" : "\uE7BA"; // erro / aviso
+    public string LevelText => HwCardVm.LevelText(Finding.Severity);
     public List<ActionVm> TopActions => Finding.Actions.Take(1).ToList();
     public string GoLabel => Loc.T("Ver mais");
 }
@@ -31,6 +34,7 @@ public sealed record CompareRowVm(string Name, string Before, string Now, string
 public partial class MainWindow
 {
     int? _healthScore;
+    int _checksVerified;
     DateTime? _lastScan;
 
     /// <summary>Chamado no fim de cada diagnóstico.</summary>
@@ -43,9 +47,21 @@ public partial class MainWindow
         var brush = _healthScore is not int s ? Palette.Muted : s >= 80 ? Palette.Ok : s >= 50 ? Palette.Warning : Palette.Critical;
         HomeScore.Foreground = brush;
         HomeVerdict.Foreground = brush;
+        // anel: o traço da Ellipse mede-se em espessuras (128 de diâmetro, 10 de espessura); −1 pelas pontas redondas
+        var ring = Math.PI * (128 - 10) / 10;
+        HomeRing.Stroke = brush;
+        HomeRing.StrokeDashArray = new DoubleCollection { Math.Max(0.01, ring * (_healthScore ?? 0) / 100.0 - 1), 1000 };
+        HomeRing.Visibility = _healthScore is null ? Visibility.Collapsed : Visibility.Visible;
+
+        var total = PCOptimizer.Core.Diagnostics.DiagnosticsEngine.CheckCount;
+        HomeCoverageText.Text = Loc.T($"Pontuação parcial: {_checksVerified} de {total} verificações feitas. As que falharam não contam como problema nem como \"está bem\".");
+        HomeCoverageText.Visibility = _healthScore is not null && !_scanning && _checksVerified < total ? Visibility.Visible : Visibility.Collapsed;
+
         HomeVerdict.Text = _healthScore switch
         {
-            null => "A analisar…",
+            null when _scanning => Loc.T("A analisar…"),
+            null when _scanError is not null => Loc.T("A análise falhou"),
+            null => Loc.T("Ainda sem diagnóstico"),
             >= 90 => "Excelente",
             >= 75 => "Bom",
             >= 50 => Loc.T("Precisa de atenção"),
@@ -57,7 +73,9 @@ public partial class MainWindow
             : problems.Take(5).Select(f => new HealthReason(f.Title,
                 f.Severity == Severity.Critical ? "−20" : "−6",
                 f.Severity == Severity.Critical ? Palette.Critical : Palette.Warning)).ToList();
-        HomeScanText.Text = _lastScan is DateTime t ? Loc.T($"Analisado às {t:HH:mm}") : "A analisar…";
+        HomeScanText.Text = _scanError is not null ? Loc.T("A análise falhou: ") + _scanError
+            : _scanning ? ""
+            : _lastScan is DateTime t ? Loc.T($"Analisado às {t:HH:mm}") : "";
 
         HomeTodo.ItemsSource = problems.Take(4).Select(f => new TodoVm(f)).ToList();
         HomeTodoEmpty.Visibility = problems.Count == 0 && _lastScan != null ? Visibility.Visible : Visibility.Collapsed;

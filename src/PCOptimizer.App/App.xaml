@@ -210,8 +210,31 @@
       </Setter>
     </Style>
 
+    <!-- Letra: Inter embutida (Fonts/), com Segoe UI como reserva para caracteres que a Inter não tenha -->
+    <FontFamily x:Key="AppFont">pack://application:,,,/Fonts/#Inter, Segoe UI</FontFamily>
+
     <!-- Ícones: Segoe Fluent Icons (Windows 11) com o MDL2 Assets como reserva (Windows 10) -->
     <FontFamily x:Key="IconFont">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+    <!-- Linha clicável (ex.: Atividade recente): sem moldura, só um fundo suave ao passar o rato -->
+    <Style x:Key="RowButton" TargetType="Button">
+      <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="Bd" Background="Transparent" CornerRadius="8" Padding="6,4">
+              <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="{StaticResource CardHoverBrush}"/></Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Bd" Property="Background" Value="{StaticResource CardHoverBrush}"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
     <Style x:Key="Icon" TargetType="TextBlock">
       <Setter Property="FontFamily" Value="{StaticResource IconFont}"/>
       <Setter Property="FontSize" Value="16"/>

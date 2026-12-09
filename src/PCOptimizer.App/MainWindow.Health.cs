@@ -39,7 +39,8 @@ public partial class MainWindow
                 var since = EventLogCheck.Since;
                 var ev = Timeline.Build(30).Where(e => e.When >= since).ToList();
                 // anulável: se a leitura falhar fica null, e não "0 crashes" (que seria inventar que está tudo bem)
-                return ((int System, int Apps)?)(ev.Count(e => e.Kind == TimelineKind.Crash), ev.Count(e => e.Kind == TimelineKind.AppCrash));
+                var blue = ev.Count(e => e.Kind == TimelineKind.Crash && e.Title == Timeline.BlueScreenTitle);
+                return ((int Blue, int Shutdowns, int Apps)?)(blue, ev.Count(e => e.Kind == TimelineKind.Crash) - blue, ev.Count(e => e.Kind == TimelineKind.AppCrash));
             }));
             var batteryTask = Safe(Task.Run(Battery.List));
             var cpuTask = _hw is null ? Task.FromResult<CpuState?>(null) : Safe(Task.Run(() => (CpuState?)CpuThermal.Read(_hw.CpuBaseGHz)));
@@ -55,8 +56,8 @@ public partial class MainWindow
 
             if (stabilityTask.Result is { } st)
                 checks.Add(new("", Loc.T("Estabilidade do Windows"),
-                    Loc.T($"{st.System} ecrã(s) azul(is) ou desligar(es) de repente · {st.Apps} programa(s) fecharam com erro · {EventLogCheck.PeriodText}"),
-                    Dashboard.Stability(st.System), Loc.T("Ver no Diagnóstico"), "DiagTab"));
+                    Loc.T($"{st.Blue} ecrã(s) azul(is) · {st.Shutdowns} desligar(es) de repente (pode ser falta de luz) · {st.Apps} programa(s) fecharam com erro · {EventLogCheck.PeriodText}"),
+                    Dashboard.Stability(st.Blue, st.Shutdowns), Loc.T("Ver no Diagnóstico"), "DiagTab"));
 
             var cpu = cpuTask.Result;
             checks.Add(cpu?.TempC is int ct

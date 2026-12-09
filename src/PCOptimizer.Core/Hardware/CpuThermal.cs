@@ -85,16 +85,25 @@ public static class CpuThermal
         }
     }
 
+    // abrir o LibreHardwareMonitor (procurar o hardware, carregar o driver) é caro: abre-se uma vez e fica aberto
+    static readonly object LibreGate = new();
+    static LibreHardwareMonitor.Hardware.Computer? _libre;
+
     static int? LibreTemp()
     {
         if (!Admin.IsElevated || !PawnIoInstalled) return null;
-        try
+        lock (LibreGate)
         {
-            var c = new LibreHardwareMonitor.Hardware.Computer { IsCpuEnabled = true };
-            c.Open();
             try
             {
-                foreach (var h in c.Hardware)
+                if (_libre is null)
+                {
+                    var c = new LibreHardwareMonitor.Hardware.Computer { IsCpuEnabled = true };
+                    c.Open();
+                    _libre = c;
+                    AppDomain.CurrentDomain.ProcessExit += (_, _) => { lock (LibreGate) { _libre?.Close(); _libre = null; } };
+                }
+                foreach (var h in _libre.Hardware)
                 {
                     h.Update();
                     var t = h.Sensors.FirstOrDefault(x => x.SensorType == LibreHardwareMonitor.Hardware.SensorType.Temperature && x.Name is "CPU Package" or "Core Max" && x.Value > 0)
@@ -102,9 +111,13 @@ public static class CpuThermal
                     if (t?.Value is float v) return (int)Math.Round(v);
                 }
             }
-            finally { c.Close(); }
+            catch
+            {
+                // o driver pode ter ficado inválido (ex.: depois de suspender): fecha e volta a abrir na próxima leitura
+                try { _libre?.Close(); } catch { }
+                _libre = null;
+            }
         }
-        catch { }
         return null;
     }
 }

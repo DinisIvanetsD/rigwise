@@ -2,7 +2,7 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Rigwise" WindowStyle="None" AllowsTransparency="True" Background="Transparent"
-        Topmost="True" ShowInTaskbar="False" ShowActivated="False" ResizeMode="NoResize" SizeToContent="WidthAndHeight">
+        Topmost="True" ShowInTaskbar="False" FontFamily="{StaticResource AppFont}" ShowActivated="False" ResizeMode="NoResize" SizeToContent="WidthAndHeight">
   <Border Background="{StaticResource CardBrush}" BorderBrush="#202A3A" BorderThickness="1" CornerRadius="10" Padding="16,14" Width="380">
     <StackPanel>
       <TextBlock x:Name="HeaderText" Text="🎮  Jogo detetado" Foreground="{StaticResource TextBrush}" FontWeight="SemiBold" FontSize="15"/>

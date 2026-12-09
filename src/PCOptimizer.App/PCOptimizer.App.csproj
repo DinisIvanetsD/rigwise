@@ -18,6 +18,9 @@
   <ItemGroup>
     <Resource Include="app.ico" />
     <Resource Include="logo.png" />
+    <!-- Inter 4.1 (github.com/rsms/inter), SIL Open Font License 1.1: as fontes vão dentro do exe e a licença ao lado -->
+    <Resource Include="Fonts\*.ttf" />
+    <None Include="Fonts\Inter-OFL.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <None Include="tools\**" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 

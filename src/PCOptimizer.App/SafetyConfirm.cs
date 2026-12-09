@@ -64,7 +64,7 @@ public static class SafetyConfirm
             WindowStartupLocation = WindowStartupLocation.CenterOwner,
             Background = (System.Windows.Media.Brush)Application.Current.Resources["BgBrush"],
             Foreground = (System.Windows.Media.Brush)Application.Current.Resources["TextBrush"],
-            FontFamily = new System.Windows.Media.FontFamily("Inter, Segoe UI Variable Text, Segoe UI"),
+            FontFamily = (System.Windows.Media.FontFamily)Application.Current.FindResource("AppFont"),
             FontSize = 13,
         };
         WindowTheme.Apply(win);

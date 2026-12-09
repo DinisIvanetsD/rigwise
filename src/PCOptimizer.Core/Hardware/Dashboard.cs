@@ -46,9 +46,28 @@ public static class Dashboard
     public static Severity SystemDiskFree(double freePercent, double freeGb) =>
         freePercent < 10 || freeGb < 10 ? Severity.Critical : freePercent < 15 ? Severity.Warning : Severity.Ok;
 
-    /// <summary>Ecrãs azuis e desligares de repente no período: um já é para ver, três já é um padrão.</summary>
-    public static Severity Stability(int systemCrashes) =>
-        systemCrashes >= 3 ? Severity.Critical : systemCrashes >= 1 ? Severity.Warning : Severity.Ok;
+    /// <summary>
+    /// Estabilidade no período. Um ecrã azul é um crash confirmado (três já é um padrão). Um "desligou-se de repente"
+    /// só é suspeito (pode ter sido falta de luz ou o botão): nunca passa de Atenção sozinho.
+    /// </summary>
+    public static Severity Stability(int blueScreens, int suddenShutdowns) =>
+        blueScreens >= 3 ? Severity.Critical : blueScreens >= 1 || suddenShutdowns >= 1 ? Severity.Warning : Severity.Ok;
+
+    /// <summary>
+    /// Pontuação de saúde: começa em 100 e cada problema do diagnóstico tira pontos (crítico −20, aviso −6), com
+    /// mínimo de 5. As verificações que não correram não tiram nem dão pontos: a pontuação fica "parcial".
+    /// Sem nenhuma verificação feita não há pontuação (null), em vez de um 100 inventado.
+    /// </summary>
+    public static int? HealthScore(int critical, int warnings, int verifiedChecks) =>
+        verifiedChecks <= 0 ? null : Math.Clamp(100 - critical * 20 - warnings * 6, 5, 100);
+
+    public enum Freshness { Fresh, Stale, Expired }
+
+    /// <summary>Leituras de há mais de 12 s já são antigas (mostram-se com a idade); de há mais de 30 s deixam de se mostrar.</summary>
+    public static Freshness Age(DateTime? lastOk, DateTime now) => lastOk is not DateTime t ? Freshness.Expired
+        : now - t <= TimeSpan.FromSeconds(12) ? Freshness.Fresh
+        : now - t <= TimeSpan.FromSeconds(30) ? Freshness.Stale
+        : Freshness.Expired;
 
     /// <summary>O estado SMART que o Windows dá ao disco (ver <see cref="DiskHealthInfo.Level"/>).</summary>
     public static Severity Disk(HealthLevel level) => level switch

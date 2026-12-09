@@ -35,10 +35,57 @@ public class DashboardTests
     public void SystemDisk_levels(double pct, double gb, Severity expected) => Assert.Equal(expected, Dashboard.SystemDiskFree(pct, gb));
 
     [Theory]
-    [InlineData(0, Severity.Ok)]
-    [InlineData(1, Severity.Warning)]
-    [InlineData(3, Severity.Critical)]
-    public void Stability_levels(int crashes, Severity expected) => Assert.Equal(expected, Dashboard.Stability(crashes));
+    [InlineData(0, 0, Severity.Ok)]
+    [InlineData(1, 0, Severity.Warning)]
+    [InlineData(3, 0, Severity.Critical)]
+    [InlineData(0, 10, Severity.Warning)] // só desligares (podem ser falta de luz): suspeito, nunca crítico
+    public void Stability_levels(int blue, int shutdowns, Severity expected) => Assert.Equal(expected, Dashboard.Stability(blue, shutdowns));
+
+    [Theory]
+    [InlineData(0, 0, 9, 100)]
+    [InlineData(1, 2, 9, 68)]
+    [InlineData(10, 0, 9, 5)]   // nunca abaixo de 5
+    [InlineData(0, 0, 3, 100)]  // parcial: as verificações que falharam não tiram pontos (a interface diz "parcial")
+    public void Health_score(int crit, int warn, int verified, int expected) => Assert.Equal(expected, Dashboard.HealthScore(crit, warn, verified));
+
+    [Fact]
+    public void No_verified_checks_means_no_score() => Assert.Null(Dashboard.HealthScore(0, 0, 0));
+
+    [Theory]
+    [InlineData(5, Dashboard.Freshness.Fresh)]
+    [InlineData(20, Dashboard.Freshness.Stale)]
+    [InlineData(60, Dashboard.Freshness.Expired)]
+    public void Reading_age(int secondsAgo, Dashboard.Freshness expected)
+    {
+        var now = new DateTime(2026, 12, 9, 12, 0, 0);
+        Assert.Equal(expected, Dashboard.Age(now.AddSeconds(-secondsAgo), now));
+    }
+
+    [Fact]
+    public void Never_read_is_expired() => Assert.Equal(Dashboard.Freshness.Expired, Dashboard.Age(null, DateTime.Now));
+
+    [Fact]
+    public void Gpu_usage_takes_busiest_engine_of_main_adapter()
+    {
+        const string dgpu = "0x00000000_0x00011866", vgpu = "0x00000000_0x00013671";
+        var engines = new[]
+        {
+            ($"pid_1_luid_{dgpu}_phys_0_eng_0_engtype_3D", 30.0),
+            ($"pid_2_luid_{dgpu}_phys_0_eng_0_engtype_3D", 25.0),           // dois processos no 3D somam 55
+            ($"pid_1_luid_{dgpu}_phys_0_eng_2_engtype_VideoDecode", 40.0),  // motor menos ocupado: não soma ao 3D
+            ($"pid_3_luid_{vgpu}_phys_0_eng_0_engtype_3D", 90.0),           // placa virtual (sem memória dedicada)
+        };
+        var dedicated = new Dictionary<string, long> { [dgpu] = 2_000_000_000, [vgpu] = 0 };
+        Assert.Equal(55, GpuEngine.Usage(engines, dedicated));
+    }
+
+    [Fact]
+    public void Gpu_usage_without_counters_is_unknown_not_zero() =>
+        Assert.Null(GpuEngine.Usage(Array.Empty<(string, double)>(), new Dictionary<string, long>()));
+
+    [Fact]
+    public void Gpu_usage_is_real_zero_when_idle() =>
+        Assert.Equal(0, GpuEngine.Usage(new[] { ("pid_1_luid_0x0_0x1_phys_0_eng_0_engtype_3D", 0.0) }, new Dictionary<string, long>()));
 
     [Theory]
     [InlineData(HealthLevel.Good, Severity.Ok)]

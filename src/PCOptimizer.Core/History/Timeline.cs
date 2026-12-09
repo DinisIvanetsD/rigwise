@@ -22,6 +22,9 @@ public static class Timeline
 {
     const int MaxPerSource = 300;
 
+    /// <summary>O título dos ecrãs azuis (um crash confirmado; "desligou-se de repente" pode ser só falta de luz).</summary>
+    public static string BlueScreenTitle => Loc.T("Ecrã azul");
+
     public static List<TimelineEvent> Build(int days = 30)
     {
         var window = TimeSpan.FromDays(days);
@@ -34,7 +37,7 @@ public static class Timeline
             list.Add(new(e.When, TimelineKind.Rigwise, e.Title, e.Undone ? Loc.T("desfeito") : e.Detail, "Rigwise"));
 
         Add(list, "System", "Provider[@Name='Microsoft-Windows-WER-SystemErrorReporting'] and (EventID=1001)", window,
-            r => new(When(r), TimelineKind.Crash, Loc.T("Ecrã azul"), Code(r), Loc.T("Registos do Windows")));
+            r => new(When(r), TimelineKind.Crash, BlueScreenTitle, Code(r), Loc.T("Registos do Windows")));
         Add(list, "System", "Provider[@Name='Microsoft-Windows-Kernel-Power'] and (EventID=41)", window,
             r => new(When(r), TimelineKind.Crash, Loc.T("O PC desligou-se de repente"), "", Loc.T("Registos do Windows")));
         Add(list, "Application", "Provider[@Name='Application Error'] and (EventID=1000)", window,

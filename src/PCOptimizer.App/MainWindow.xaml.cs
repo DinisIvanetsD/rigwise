@@ -402,14 +402,26 @@ public partial class MainWindow : Window
 
     async void Scan_Click(object sender, RoutedEventArgs e) => await RunScanAsync();
 
+    bool _scanning;
+    string? _scanError;
+
     async Task RunScanAsync()
     {
-        ScanButton.IsEnabled = false;
+        // vários botões lançam a análise (Diagnóstico, Início, ações rápidas, F5): só corre uma de cada vez
+        if (_scanning) return;
+        _scanning = true;
+        _scanError = null;
+        ScanButton.IsEnabled = HomeScanButton.IsEnabled = false;
         _findings.Clear();
         SummaryPanel.Visibility = Visibility.Collapsed;
+        HomeScanProgress.Value = 0;
+        HomeScanPanel.Visibility = Visibility.Visible;
+        RefreshHome();
         try
         {
-            var results = await DiagnosticsEngine.RunAsync(new Progress<string>(s => ScanStatus.Text = HomeScanText.Text = s));
+            var results = await DiagnosticsEngine.RunAsync(
+                new Progress<string>(s => ScanStatus.Text = HomeScanStep.Text = s), default,
+                new Progress<double>(f => HomeScanProgress.Value = f));
             foreach (var f in results) _findings.Add(new FindingVm(f));
             var crit = results.Count(f => f.Severity == Severity.Critical);
             var warn = results.Count(f => f.Severity == Severity.Warning);
@@ -419,19 +431,23 @@ public partial class MainWindow : Window
             OkCount.Text = $"{ok} OK";
             SummaryPanel.Visibility = Visibility.Visible;
             _lastScan = DateTime.Now;
-            UpdateHealth(crit, warn);
-            RefreshHome();
+            UpdateHealth(crit, warn, DiagnosticsEngine.CheckCount - results.Count(f => f.Unverified));
             ScanStatus.Text = crit + warn == 0
                 ? Loc.T($"Análise concluída às {DateTime.Now:HH:mm}. Não encontrei problemas! 🎉")
                 : Loc.T($"Análise concluída às {DateTime.Now:HH:mm}. Encontrei {crit + warn} coisa(s) a resolver.");
         }
         catch (Exception ex)
         {
+            App.Log(ex);
+            _scanError = ex.Message;
             ScanStatus.Text = Loc.T("Erro na análise: ") + ex.Message;
         }
         finally
         {
-            ScanButton.IsEnabled = true;
+            _scanning = false;
+            ScanButton.IsEnabled = HomeScanButton.IsEnabled = true;
+            HomeScanPanel.Visibility = Visibility.Collapsed;
+            RefreshHome(); // também quando falha: o Início nunca fica preso em "A analisar…"
         }
     }
 
@@ -653,7 +669,6 @@ public partial class MainWindow : Window
         SideRamText.Text = $"{s.Memory.LoadPercent}%";
         SideRamBar.Value = s.Memory.LoadPercent;
         SideRamBar.Foreground = RamBar.Foreground;
-        UpdateDashboardLive(s);
 
         _trends.Clear();
         foreach (var t in s.Apps) _trends.Add(t);
@@ -788,11 +803,17 @@ public partial class MainWindow : Window
 
     void Health_Click(object sender, System.Windows.Input.MouseButtonEventArgs e) => Tabs.SelectedItem = DiagTab;
 
-    /// <summary>Pontuação simples de 0 a 100 a partir dos problemas encontrados.</summary>
-    void UpdateHealth(int critical, int warnings)
+    /// <summary>Pontuação de 0 a 100 a partir dos problemas encontrados (ver Dashboard.HealthScore).</summary>
+    void UpdateHealth(int critical, int warnings, int verifiedChecks)
     {
-        var score = Math.Clamp(100 - critical * 20 - warnings * 6, 5, 100);
-        _healthScore = score;
+        _checksVerified = verifiedChecks;
+        _healthScore = PCOptimizer.Core.Hardware.Dashboard.HealthScore(critical, warnings, verifiedChecks);
+        if (_healthScore is not int score)
+        {
+            HealthScore.Text = "—";
+            HealthScore.Foreground = Palette.Muted;
+            return;
+        }
         PCOptimizer.Core.Benchmark.PcMetrics.RecordHealth(score);
         var brush = score >= 80 ? Palette.Ok : score >= 50 ? Palette.Warning : Palette.Critical;
         HealthScore.Text = score.ToString();

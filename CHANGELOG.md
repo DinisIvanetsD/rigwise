@@ -1,5 +1,26 @@
 ﻿# Novidades
 
+## 0.12.0 (por lançar)
+- **Novo visual**: menu lateral, fundo escuro com azul elétrico e a letra Inter, que vem dentro da app (funciona
+  sem internet). As páginas são as mesmas; só mudou o sítio onde estão.
+- **Início novo**: cartões ao vivo do processador, placa gráfica, memória e disco, com um mini-gráfico dos últimos
+  2 minutos. Quando um sensor não existe ou falha, o cartão diz porquê (por exemplo, "falta administrador") em vez
+  de mostrar um valor inventado.
+- **Uso da placa gráfica em AMD e Intel**, pelos mesmos contadores do Gestor de Tarefas. A temperatura continua só
+  nas NVIDIA.
+- **Saúde do PC**: anel com a pontuação, barra e passo atual durante a análise, e aviso de "pontuação parcial"
+  quando alguma verificação não conseguiu correr (essas não contam como "está bem").
+- **Centro de saúde**: discos, estabilidade, temperaturas, bateria e RAM numa só página.
+- **Recomendações** com o nível (Atenção/Crítico), uma explicação curta e o botão para resolver.
+- **Atividade recente**: cada evento abre a página certa (Diagnóstico, Drivers, Histórico).
+- Correções:
+  - O Início já não fica preso em "A analisar…" quando o diagnóstico dá erro.
+  - Já não é possível lançar duas análises ao mesmo tempo (os problemas apareciam repetidos).
+  - Sem administrador, os discos já não mostram "0 erros": esse valor o Windows não o dá.
+  - Um "desligou-se de repente" (pode ser falta de luz) já não conta como um ecrã azul.
+  - A temperatura do processador já não aparece a 17 °C por causa de um sensor ACPI falso.
+  - Com administrador e PawnIO, a temperatura do processador é lida mais depressa.
+
 ## 0.11.0
 - **Recuperar ficheiros** (Limpar › Disco): acha ficheiros apagados que ainda não foram escritos por cima, em discos
   NTFS, FAT32 e exFAT. Procura na Reciclagem, nas cópias sombra do Windows, na tabela do disco e, por fim, numa

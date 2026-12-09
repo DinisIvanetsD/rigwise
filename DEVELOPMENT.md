@@ -64,10 +64,22 @@ build/
 ### Interface (desde a 0.12)
 
 - **Continua WPF**, não Electron. Uma reescrita em Electron + React obrigava a refazer ~10 mil linhas de interface e a pôr uma ponte IPC até um processo .NET com administrador, e a app ficava >100 MB. A interface chama o Core diretamente, no mesmo processo.
-- **Cores e estilos** em `App.xaml` (`BgBrush`, `CardBrush`, `AccentBrush` #2878FF, `SideNavButton`, `Icon`…) e as cores usadas no código em `Palette` (`ViewModels.cs`). Ícones: fonte *Segoe Fluent Icons* (Windows 11), com *Segoe MDL2 Assets* de reserva (Windows 10). Letra: Inter se estiver instalada, senão Segoe UI Variable.
+- **Cores e estilos** em `App.xaml` (`BgBrush`, `CardBrush`, `AccentBrush` #2878FF, `SideNavButton`, `Icon`…) e as cores usadas no código em `Palette` (`ViewModels.cs`). Ícones: fonte *Segoe Fluent Icons* (Windows 11), com *Segoe MDL2 Assets* de reserva (Windows 10). Letra: **Inter 4.1** embutida no exe (`src/PCOptimizer.App/Fonts/`, recurso `AppFont`), com Segoe UI de reserva; funciona sem internet. Usam-se 4 pesos estáticos (Regular, Medium, SemiBold, Bold) porque o WPF lida mal com fontes variáveis. Licença SIL OFL 1.1 em `Fonts/Inter-OFL.txt`, copiada para junto do exe.
 - **Menu lateral**: `MainWindow.Areas.cs` liga cada área às abas que já existiam (uma área com várias abas mostra separadores por cima).
-- **Início**: `MainWindow.Dashboard.cs` (cartões ao vivo, cabeçalho, atividade recente). CPU e RAM vêm do `ResourceMonitor`; temperatura do CPU, GPU (nvidia-smi) e disco são lidos de 5 em 5 s **só com o Início à vista**. Os limites Bom/Atenção/Crítico estão em `Core/Hardware/Dashboard.cs`, com testes, e são os mesmos do resto da app.
-- **Nunca inventar valores**: sem leitura (ex.: temperatura do CPU sem PawnIO, GPU que não é NVIDIA) o cartão mostra "—" / "Sem sensor".
+- **Início**: `MainWindow.Dashboard.cs` (cartões ao vivo, cabeçalho, atividade recente). Tudo é lido de 5 em 5 s **só com o Início à vista** e a janela não minimizada; se se sair do Início a meio, as leituras dessa volta não se mostram. Os limites Bom/Atenção/Crítico estão em `Core/Hardware/Dashboard.cs`, com testes, e são os mesmos do resto da app.
+  - CPU: uso pelo `CpuSampler` (GetSystemTimes); temperatura pelo `CpuThermal` (LibreHardwareMonitor com PawnIO e administrador, aberto uma vez e reaberto se falhar; senão zonas ACPI válidas). Sem temperatura o cartão diz porquê (falta administrador, falta PawnIO, indisponível).
+  - GPU: uso pelo `nvidia-smi` nas NVIDIA e pelos contadores do Windows (`GpuEngine`, os do Gestor de Tarefas) nas AMD e Intel; temperatura só nas NVIDIA. `Sensors.ReadNvidiaAsync` distingue "não é NVIDIA" (lista vazia) de "a leitura falhou" (null).
+  - RAM: `GlobalMemoryStatusEx`. Disco: espaço livre do disco do Windows.
+  - Mini-gráfico: as últimas 24 leituras reais de cada cartão (2 minutos), só a partir de 3.
+- **Nunca inventar valores**: sem leitura o cartão mostra "—" / "Sem sensor". Se uma leitura que funcionava falha, o último valor fica até 12 s, depois mostra a idade ("última leitura há 20 s") e aos 30 s desaparece (`Dashboard.Age`). Um 0% só aparece quando foi medido (a placa em repouso). Os contadores SMART que o Windows só dá com administrador ficam em branco, não a 0.
+
+### Pontuação de saúde
+
+`Dashboard.HealthScore`, com testes. Começa em 100; cada problema **crítico** do diagnóstico tira 20 e cada **aviso** tira 6; mínimo 5. Classificação: ≥ 90 Excelente, ≥ 75 Bom, ≥ 50 Precisa de atenção, abaixo disso Tem problemas sérios.
+
+- Uma verificação que falha (erro ao ler) fica marcada `Finding.Unverified`: não tira pontos nem conta como "está bem". O Início mostra "Pontuação parcial: x de y verificações feitas". Sem nenhuma verificação feita não há pontuação ("—").
+- Estabilidade: um ecrã azul é um crash confirmado (3 = crítico); um "desligou-se de repente" só é suspeito (pode ser falta de luz) e nunca passa de Atenção sozinho.
+- Só há uma análise de cada vez (todos os botões que a lançam passam pelo `RunScanAsync`). Se falhar, o Início diz "A análise falhou" em vez de ficar em "A analisar…".
 
 Os dados ficam em `%LOCALAPPDATA%\PCOptimizer` (histórico, definições, backups dos ajustes, medições).
 

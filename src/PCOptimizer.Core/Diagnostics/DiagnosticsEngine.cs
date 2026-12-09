@@ -19,11 +19,16 @@ public static class DiagnosticsEngine
         new GameCheck(),
     };
 
-    public static async Task<List<Finding>> RunAsync(IProgress<string>? progress = null, CancellationToken ct = default)
+    /// <summary>Quantas verificações o diagnóstico faz (para mostrar "x de y").</summary>
+    public static int CheckCount => Checks.Count;
+
+    public static async Task<List<Finding>> RunAsync(IProgress<string>? progress = null, CancellationToken ct = default, IProgress<double>? fraction = null)
     {
         var all = new List<Finding>();
-        foreach (var check in Checks)
+        for (var i = 0; i < Checks.Count; i++)
         {
+            var check = Checks[i];
+            fraction?.Report((double)i / Checks.Count);
             progress?.Report($"A verificar: {check.Name}…");
             try
             {
@@ -41,9 +46,11 @@ public static class DiagnosticsEngine
                     Severity = Severity.Info,
                     Title = Loc.T($"Não foi possível verificar: {check.Name}"),
                     Description = ex.Message,
+                    Unverified = true,
                 });
             }
         }
+        fraction?.Report(1);
         progress?.Report(Loc.T("Análise concluída."));
         return all.OrderBy(f => f.Severity).ToList();
     }
