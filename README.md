@@ -25,12 +25,17 @@
 | 🔍 **Diagnostics** | Blue screens, unstable RAM, disks, drivers and network, explained in plain words, with a button to fix each one. |
 | ⚡ **Optimization** | Profiles for gaming, network, video, music, work and privacy. Every tweak can be undone. |
 | 🎮 **Game mode** | Detects your game, measures live ping to the server and shows whether lag comes from your home, your ISP or the server. |
+| 📈 **FPS** | Average FPS, 1% lows and stutters in any game (Intel PresentMon, no injection). A 60-second before/after test tells you if a tweak really helped, and every session is recorded so you can replay it and see what caused each drop. |
 | 📦 **Apps** | Install and update 50+ popular apps in one go, through Microsoft's winget. |
 | 🔧 **Drivers** | Missing or outdated drivers from official sources (NVIDIA, AMD, Microsoft). |
 | 🧠 **RAM test** | Checks your memory for errors without restarting the PC. |
+| 💾 **Disks** | Disk health (SMART), wear and speed test, duplicate and large-file finder, and a simple backup to another drive. |
+| ♻ **File recovery** | Finds deleted files on NTFS, FAT32 and exFAT drives that haven't been overwritten yet. Read-only: it always saves somewhere else. |
 | ↶ **History** | Everything the app changed, with Undo. |
 
 In **English** and **Portuguese**. No ads, no account, none of your data sent anywhere.
+
+**If Rigwise helped you, please [star the repo](https://github.com/DinisIvanetsD/rigwise) ⭐. It helps other people find it.**
 
 ## Install
 
@@ -50,13 +55,13 @@ In **English** and **Portuguese**. No ads, no account, none of your data sent an
 - **Modo jogo**: deteta o jogo, mede o ping ao servidor ao vivo e mostra se o lag vem da tua casa, do operador ou do servidor.
 - **Apps**: instala e atualiza mais de 50 apps populares de uma vez, pelo winget da Microsoft.
 - **Drivers**: em falta ou antigos, das fontes oficiais (NVIDIA, AMD, Microsoft).
+- **FPS**: FPS médios, 1% low e engasgos em qualquer jogo, teste antes/depois e replay de cada sessão.
+- **Discos**: saúde (SMART), velocidade, duplicados, cópia de segurança e **recuperar ficheiros apagados**.
 - **Teste de RAM** sem reiniciar e **Histórico** de tudo o que mudou, com Desfazer.
 
 **Instalar:** descarrega o ZIP, extrai-o e abre o `PCOptimizer.exe`. Se aparecer o aviso azul do Windows, clica em **Mais informações › Executar mesmo assim** (a app ainda não tem assinatura digital paga). Depois, em **Definições › Instalar no PC**, fica no Menu Iniciar e atualiza-se sozinha.
 
 </details>
-
-<sub>This repository only hosts the releases; the source code is private.</sub>
 
 ## Build from source
 
