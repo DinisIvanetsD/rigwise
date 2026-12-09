@@ -1,5 +1,12 @@
 ﻿# Novidades
 
+## 0.12.2 (por lançar)
+- **Os backups dos ajustes e o histórico já não se perdem com um ficheiro estragado.** São gravados de forma
+  segura (um corte de luz deixa o ficheiro antigo ou o novo, nunca meio); um ficheiro estragado fica guardado
+  como `.bad` e um ficheiro bloqueado nunca é gravado por cima.
+- **Segurança:** repor o plano de energia só aceita o identificador do plano. Antes, outro programa sem
+  administrador podia alterar o backup e acrescentar instruções ao comando que a Rigwise corre como administrador.
+
 ## 0.12.1
 - O aviso de administrador do Windows mostra "Rigwise" em vez de "PCOptimizer".
 

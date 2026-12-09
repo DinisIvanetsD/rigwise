@@ -14,7 +14,7 @@
     <Product>Rigwise</Product>
     <!-- é o nome que o aviso de administrador do Windows mostra (senão aparecia "PCOptimizer") -->
     <AssemblyTitle>Rigwise</AssemblyTitle>
-    <Version>0.12.1</Version>
+    <Version>0.12.2</Version>
   </PropertyGroup>
 
   <ItemGroup>
