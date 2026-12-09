@@ -1,6 +1,7 @@
-# Proposta de lançamento: Rigwise 0.12.0
+# Lançamento: Rigwise 0.12.0
 
-Estado: **proposta**. Nada foi publicado, enviado (push) nem juntado (merge).
+Estado: **publicada** a 9 de dezembro de 2026 no GitHub Releases (tag `v0.12.0` no commit `974f2bc`).
+O texto abaixo é o relatório de prontidão feito antes do lançamento; fica como registo.
 
 ## O que entra
 
@@ -45,9 +46,9 @@ Numa corrida da desinstalação feita por script (cliques por automação que, s
 ## Passos feitos nesta ronda
 
 - Cancelamento, `GpuMonitor`, `LibreGpu`, janela ajustada à área de trabalho, `DisplayVersion` corrigido.
-- Testes: 353 → 384. `<Version>` já está em 0.12.0 neste ramo (o CHANGELOG ainda diz "por lançar").
+- Testes: 353 → 384. `<Version>` em 0.12.0; o CHANGELOG já não diz "por lançar".
 
-## Passos para lançar (só com aprovação)
+## Passos para lançar (feitos)
 
 1. Juntar `feature/dashboard-redesign` ao `main`.
 2. (A `<Version>` já está em 0.12.0.)
