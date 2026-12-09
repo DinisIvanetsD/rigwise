@@ -77,27 +77,18 @@ public sealed class AppSettings
 
     static AppSettings Load()
     {
-        try
+        if (Util.JsonFile.Read<AppSettings>(FilePath).Value is { } s)
         {
-            if (File.Exists(FilePath))
-            {
-                var s = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(FilePath)) ?? new();
-                // quem já usava a app (em português) continua em português, mesmo com o Windows noutra língua
-                s.Language ??= s.FirstRunDone ? "pt" : "auto";
-                return s;
-            }
+            // quem já usava a app (em português) continua em português, mesmo com o Windows noutra língua
+            s.Language ??= s.FirstRunDone ? "pt" : "auto";
+            return s;
         }
-        catch { }
         return new AppSettings { Language = "auto" };
     }
 
     public void Save()
     {
-        try
-        {
-            Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
-            File.WriteAllText(FilePath, JsonSerializer.Serialize(this, Json));
-        }
+        try { Util.JsonFile.Write(FilePath, this, Json); }
         catch { }
     }
 }

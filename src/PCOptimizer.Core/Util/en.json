@@ -2023,6 +2023,7 @@
  "━ Ping  ": "━ Ping  ",
  "┃ Queda": "┃ Drop",
  "O backup do DNS está estragado. Não foi reposto.": "The DNS backup is damaged. It was not restored.",
+ "O backup do plano de energia está estragado. Não foi reposto.": "The power plan backup is damaged. It was not restored.",
  "Entrada de arranque inválida.": "Invalid startup entry.",
  "Não deu para ler a tabela de ficheiros (MFT) deste disco.": "Could not read this disk's file table (MFT).",
  "A ler a tabela de ficheiros… {0:N0}%": "Reading the file table… {0:N0}%",

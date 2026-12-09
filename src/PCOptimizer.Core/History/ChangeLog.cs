@@ -169,32 +169,25 @@ public static class ChangeLog
         return msg;
     }
 
+    // Ficheiro ilegível (bloqueado/sem permissão): não gravamos por cima, senão perdíamos o histórico todo.
+    static bool _readOnly;
+
     static List<ChangeEntry> Load()
     {
         if (_entries != null) return _entries;
-        try
-        {
-            _entries = File.Exists(FilePath)
-                ? JsonSerializer.Deserialize<List<ChangeEntry>>(File.ReadAllText(FilePath)) ?? new()
-                : new();
-        }
-        catch
-        {
-            _entries = new();
-        }
-        return _entries;
+        var r = JsonFile.Read<List<ChangeEntry>>(FilePath);
+        if (r.Kind == JsonReadKind.Unreadable) _readOnly = true;
+        return _entries = r.Value ?? new();
     }
 
     static void Save()
     {
+        if (_readOnly) return;
         try
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
             // guarda os últimos 2000 registos
             var keep = _entries!.OrderByDescending(e => e.When).Take(2000).OrderBy(e => e.When).ToList();
-            var tmp = FilePath + ".tmp";
-            File.WriteAllText(tmp, JsonSerializer.Serialize(keep, Json));
-            File.Move(tmp, FilePath, true);
+            JsonFile.Write(FilePath, keep, Json);
         }
         catch { /* o histórico nunca pode impedir a ação */ }
     }

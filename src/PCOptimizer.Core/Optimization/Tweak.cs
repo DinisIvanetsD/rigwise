@@ -1,5 +1,4 @@
-﻿using System.Text.Json;
-using PCOptimizer.Core.Util;
+﻿using PCOptimizer.Core.Util;
 using PCOptimizer.Core.History;
 
 namespace PCOptimizer.Core.Optimization;
@@ -44,23 +43,22 @@ public static class SnapshotStore
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "PCOptimizer", "snapshots.json");
     static readonly object Lock = new();
     static Dictionary<string, Entry>? _cache;
+    // Se o ficheiro não deu para ler (bloqueado/sem permissão), NÃO gravamos por cima: senão
+    // escrevíamos o estado JÁ ALTERADO como "original" e perdíamos o backup de reversão.
+    static bool _readOnly;
 
     static Dictionary<string, Entry> Load()
     {
         if (_cache != null) return _cache;
-        try
-        {
-            if (File.Exists(FilePath))
-                _cache = JsonSerializer.Deserialize<Dictionary<string, Entry>>(File.ReadAllText(FilePath));
-        }
-        catch { }
-        return _cache ??= new Dictionary<string, Entry>();
+        var r = JsonFile.Read<Dictionary<string, Entry>>(FilePath);
+        if (r.Kind == JsonReadKind.Unreadable) _readOnly = true;
+        return _cache = r.Value ?? new Dictionary<string, Entry>();
     }
 
     static void Save()
     {
-        Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
-        File.WriteAllText(FilePath, JsonSerializer.Serialize(_cache, new JsonSerializerOptions { WriteIndented = true }));
+        if (_readOnly) return;
+        JsonFile.Write(FilePath, _cache);
     }
 
     public static bool Has(string key)

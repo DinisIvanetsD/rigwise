@@ -55,6 +55,19 @@ public class SecurityTests
     public void Startup_undo_only_touches_startup_keys(string key, bool ok) => Assert.Equal(ok, StartupManager.IsApprovedKey(key));
 
     [Theory]
+    // snapshots.json é editável sem admin: reverter o plano de energia rejeita tudo o que não seja só um GUID,
+    // antes de chegar ao powercfg que corre como administrador (os casos válidos não se testam para não mudar o plano do PC)
+    [InlineData("8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c /output C:\\win.html")]
+    [InlineData("calc")]
+    [InlineData("")]
+    public async Task Power_plan_revert_refuses_a_non_guid(string active)
+    {
+        var t = new PowerPlanTweak { Id = "x", Name = "x", Description = "x", Target = PowerPlanTweak.Balanced };
+        await Assert.ThrowsAsync<InvalidOperationException>(
+            () => t.RevertAsync(new Dictionary<string, string?> { ["active"] = active }));
+    }
+
+    [Theory]
     [InlineData("CN=NVIDIA Corporation, OU=2008B9F, O=NVIDIA Corporation, L=Santa Clara, S=California, C=US", "NVIDIA Corporation", true)]
     [InlineData("CN=\"Advanced Micro Devices, Inc.\", O=\"Advanced Micro Devices, Inc.\", L=Santa Clara, C=US", "Advanced Micro Devices, Inc.", true)]
     [InlineData("CN=Advanced Micro Devices INC., O=Advanced Micro Devices INC., C=US", "Advanced Micro Devices, Inc.", true)]

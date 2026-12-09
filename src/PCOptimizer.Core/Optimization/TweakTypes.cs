@@ -158,6 +158,10 @@ public sealed class PowerPlanTweak : Tweak
     public override async Task RevertAsync(Dictionary<string, string?> state)
     {
         if (state.GetValueOrDefault("active") is not { } previous) return;
+        // snapshots.json é editável sem admin: o valor TEM de ser só um GUID, senão um processo
+        // do utilizador podia acrescentar argumentos ao powercfg que corre como administrador
+        if (!GuidRx.IsMatch(previous) || !System.Guid.TryParse(previous, out _))
+            throw new InvalidOperationException(Loc.T("O backup do plano de energia está estragado. Não foi reposto."));
         var r = await Shell.RunAsync("powercfg", $"/setactive {previous}");
         if (!r.Ok) throw new InvalidOperationException(Shell.CleanError(r));
     }
