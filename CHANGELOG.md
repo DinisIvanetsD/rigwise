@@ -1,6 +1,6 @@
 ﻿# Novidades
 
-## 0.12.2 (por lançar)
+## 0.12.2
 - **Os backups dos ajustes e o histórico já não se perdem com um ficheiro estragado.** São gravados de forma
   segura (um corte de luz deixa o ficheiro antigo ou o novo, nunca meio); um ficheiro estragado fica guardado
   como `.bad` e um ficheiro bloqueado nunca é gravado por cima.
