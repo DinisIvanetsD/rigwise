@@ -39,7 +39,7 @@ public partial class MainWindow
         _ = Task.Delay(TimeSpan.FromMinutes(3)).ContinueWith(_ => Dispatcher.BeginInvoke(async () => { await NotifyNewCrashAsync(); await MaintenanceIfDueAsync(); }));
         _ = NotifyHeavyAdblockAsync();
 
-        if (S.CheckUpdates && (S.LastUpdateCheck is not DateTime last || DateTime.Now - last > TimeSpan.FromHours(20)))
+        if (!Packaging.IsPackaged && S.CheckUpdates && (S.LastUpdateCheck is not DateTime last || DateTime.Now - last > TimeSpan.FromHours(20)))
             _ = CheckUpdatesAsync(quiet: true);
     }
 
@@ -253,7 +253,8 @@ public partial class MainWindow
 
     void UpdateInstallCard()
     {
-        InstallCard.Visibility = Installer.IsRunningInstalled ? Visibility.Collapsed : Visibility.Visible;
+        InstallCard.Visibility = Installer.IsRunningInstalled || Packaging.IsPackaged ? Visibility.Collapsed : Visibility.Visible;
+        AppUpdatesCard.Visibility = Packaging.IsPackaged ? Visibility.Collapsed : Visibility.Visible; // a Store atualiza sozinha
         InstallText.Text = Installer.IsInstalled
             ? Loc.T($"Já há uma cópia instalada em {Installer.InstallDir}, mas estás a usar outra (em {AppContext.BaseDirectory.TrimEnd('\\')}). Instalar atualiza a cópia instalada.")
             : Loc.T($"Estás a usar a app a partir de {AppContext.BaseDirectory.TrimEnd('\\')}. Instalar copia-a para {Installer.InstallDir}, cria o atalho no Menu Iniciar e põe-na em Definições › Aplicações (para desinstalar). Não precisa de administrador.");

@@ -2599,7 +2599,7 @@
             </Border>
 
             <!-- Atualizações -->
-            <Border Style="{StaticResource Card}">
+            <Border x:Name="AppUpdatesCard" Style="{StaticResource Card}">
               <StackPanel>
                 <TextBlock Text="⬆  Atualizações da app" Style="{StaticResource H2}"/>
                 <CheckBox x:Name="SetCheckUpdates" Content="Procurar versões novas da app" Click="Setting_Changed" Margin="0,6,0,0"/>
