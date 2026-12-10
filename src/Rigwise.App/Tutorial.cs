@@ -16,14 +16,11 @@ public sealed class Tutorial
 
     static readonly Step[] Steps =
     {
-        new("HomeTab", Loc.T("Início"), Loc.T("A saúde do teu PC e o que vale a pena fazer primeiro. Começa sempre por aqui.")),
-        new("DiagTab", Loc.T("Diagnóstico"), Loc.T("Todos os problemas encontrados (ecrãs azuis, RAM, discos, rede) e o botão para resolver cada um.")),
-        new("OptimizeTab", Loc.T("Otimização"), Loc.T("Escolhe um perfil (Gaming, Privacidade…) e aplica. Cada ajuste pode ser desfeito.")),
-        new("AppsTab", "Apps", Loc.T("Instala as apps que queres de uma vez e mantém-nas atualizadas.")),
-        new("DriversTab", "Drivers", Loc.T("Drivers em falta ou antigos, das fontes oficiais (NVIDIA, AMD, Microsoft).")),
-        new("NetworkTab", Loc.T("Rede"), Loc.T("Modo jogo, de onde vem o lag e bloqueio de anúncios.")),
-        new("FpsTab", "FPS", Loc.T("Os FPS de cada jogo e um teste de 60 s que prova se as otimizações deram mais FPS.")),
-        new("HistoryTab", Loc.T("Histórico"), Loc.T("Tudo o que a app mudou no PC, com um botão para desfazer.")),
+        new("HomeTab", Loc.T("Início"), Loc.T("Como está o teu PC e o que fazer primeiro.")),
+        new("FpsTab", Loc.T("Jogos"), Loc.T("Os FPS de cada jogo e de onde vem o lag.")),
+        new("OptimizeTab", Loc.T("Limpar e acelerar"), Loc.T("Um clique para otimizar. Dá sempre para desfazer.")),
+        new("DiagTab", Loc.T("Problemas"), Loc.T("Procura problemas e diz como os resolver.")),
+        new("MoreTab", Loc.T("Mais"), Loc.T("Tudo o resto: peças, processos, apps, histórico e definições.")),
     };
 
     readonly MainWindow _win;

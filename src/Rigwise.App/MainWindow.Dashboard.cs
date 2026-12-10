@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -130,8 +130,6 @@ public partial class MainWindow
 
     async void StartDashboard()
     {
-        // o nome da conta do Windows muitas vezes não é o nome da pessoa (ex.: "joao_ab12"): não se usa
-        WelcomeText.Text = Loc.T("Bem-vindo de volta");
         CpuCard.Content = _cpuCard;
         GpuCard.Content = _gpuCard;
         RamCard.Content = _ramCard;

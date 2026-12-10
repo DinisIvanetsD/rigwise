@@ -101,7 +101,7 @@ public partial class MainWindow
     {
         HomeChart.Children.Clear();
         var points = PcMetrics.HealthHistory.TakeLast(30).ToList();
-        HomeChartPanel.Visibility = points.Count < 2 ? Visibility.Collapsed : Visibility.Visible;
+        HomeChartPanel.Visibility = Visibility.Collapsed; // Início simples: o gráfico da saúde saiu
         HomeChartEmpty.Visibility = Visibility.Collapsed;
         HomeChartText.Text = points.Count >= 2
             ? Loc.T($"{points[0].When:dd/MM} → hoje · de {points[0].Score} para {points[^1].Score}")

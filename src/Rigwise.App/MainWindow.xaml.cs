@@ -479,7 +479,8 @@ public partial class MainWindow : Window
         if (ProfileList.SelectedItem is not ProfileVm p) return;
         _currentProfile = p;
         ProfileTitle.Text = $"{p.Icon}  {p.Name}";
-        ProfileSummary.Text = p.Summary + "  " + Loc.T($"{p.Tweaks.Count} ajustes, cada um explicado em baixo. Marca os que queres e carrega em Aplicar.");
+        ProfileSummary.Text = p.Summary;
+        ProfileTitle.ToolTip = string.IsNullOrEmpty(p.Notes) ? null : p.Notes;
         ProfileNotes.Text = string.IsNullOrEmpty(p.Notes) ? "" : "💡  " + p.Notes;
         ProfileNotesBox.Visibility = string.IsNullOrEmpty(p.Notes) ? Visibility.Collapsed : Visibility.Visible;
         TweakList.ItemsSource = p.Tweaks;
@@ -786,6 +787,15 @@ public partial class MainWindow : Window
         // o evento também sobe de ComboBoxes/ListBoxes dentro das abas
         if (e.Source != Tabs) return;
         AnimatePageIn();
+        // cabeçalho: o nome da página e uma linha a dizer para que serve (no Início, o estado do PC)
+        if (Tabs.SelectedItem is TabItem page)
+        {
+            var home = page == HomeTab;
+            WelcomeText.Text = page.Header as string ?? "";
+            PageSubtitle.Text = page.Tag as string ?? "";
+            PageSubtitle.Visibility = home ? Visibility.Collapsed : Visibility.Visible;
+            HomeStatusRow.Visibility = home ? Visibility.Visible : Visibility.Collapsed;
+        }
         if (Tabs.SelectedItem == RamTab && _ramCts is null) RefreshRamAmount();
         if (Tabs.SelectedItem == StorageTab) _ = EnsureStorageLoadedAsync();
         if (Tabs.SelectedItem == DriversTab) _ = EnsureDriversLoadedAsync();
@@ -796,7 +806,7 @@ public partial class MainWindow : Window
         if (Tabs.SelectedItem == NetworkTab) _ = EnsureNetworkTabLoadedAsync();
         if (Tabs.SelectedItem == FpsTab) { RefreshFpsCard(); if (ReplayList.ItemsSource is null) LoadReplays(); }
         if (Tabs.SelectedItem == AppsTab) _ = EnsureAppsTabLoadedAsync();
-        if (Tabs.SelectedItem == DiagTab && RecHistory.ItemsSource is null) LoadRecordings();
+        if (Tabs.SelectedItem == RecorderTab && RecHistory.ItemsSource is null) LoadRecordings();
         if (Tabs.SelectedItem == ComponentsTab) _ = EnsureComponentsLoadedAsync();
         if (Tabs.SelectedItem == HealthTab && !_healthLoaded) _ = LoadHealthCenterAsync();
         if (Tabs.SelectedItem == SecurityTab && !_securityLoaded) _ = LoadSecurityAsync();

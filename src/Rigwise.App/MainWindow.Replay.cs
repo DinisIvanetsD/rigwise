@@ -1,4 +1,4 @@
-using System.Windows;
+﻿using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -101,7 +101,6 @@ public partial class MainWindow
         double X(DateTime t) => (t - t0).TotalSeconds / span * w;
         double Y(double pct) => h - 2 - (h - 4) * Math.Clamp(pct, 0, 100) / 100;
         var fpsMax = Math.Max(30, p.Max(x => x.Fps ?? 0));
-        var pingMax = Math.Max(100, p.Max(x => x.Pc.PingMs ?? 0));
 
         foreach (var d in drops)
         {
@@ -119,9 +118,12 @@ public partial class MainWindow
             if (line.Points.Count > 1) ReplayChart.Children.Add(line);
         }
 
-        Plot("#FFB020", 1, x => x.Pc.Cpu);
-        Plot("#4FC3F7", 1.2, x => x.Pc.PingMs is int ms ? 100.0 * ms / pingMax : null);
+        // só os FPS: três linhas em escalas diferentes pareciam ruído (ping e CPU ficam no texto ao passar o rato)
         Plot("#2878FF", 1.8, x => x.Fps is double f ? 100 * f / fpsMax : null);
+        ReplayChart.Children.Add(new TextBlock { Text = $"{fpsMax:N0} FPS", FontSize = 10.5, Foreground = Palette.Muted, Margin = new Thickness(4, 0, 0, 0) });
+        var zero = new TextBlock { Text = "0", FontSize = 10.5, Foreground = Palette.Muted, Margin = new Thickness(4, 0, 0, 0) };
+        Canvas.SetBottom(zero, 0);
+        ReplayChart.Children.Add(zero);
     }
 
     void ReplayChart_MouseMove(object sender, MouseEventArgs e)
@@ -138,4 +140,10 @@ public partial class MainWindow
     }
 
     void ReplayChart_MouseLeave(object sender, MouseEventArgs e) => ReplayHover.Text = " ";
+
+    // desenhado com a largura de quando abriu: ao mudar o tamanho da janela volta a desenhar
+    void ReplayChart_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        if (_shownReplay is { } r && ReplayDrops.ItemsSource is IEnumerable<ReplayDropVm> vms) DrawReplay(r, vms.Select(v => v.Drop).ToList());
+    }
 }
