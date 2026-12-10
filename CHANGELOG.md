@@ -1,5 +1,12 @@
 ﻿# Novidades
 
+## Próxima versão
+- **O nome antigo desapareceu de vez:** o executável passa a `Rigwise.exe`, a instalação vai para
+  `%LOCALAPPDATA%\Programs\Rigwise` e os dados para `%LOCALAPPDATA%\Rigwise`. Quem atualiza não perde nada:
+  a app muda a pasta, os atalhos, o arranque com o Windows e a entrada em "Aplicações instaladas" sozinha,
+  e reconhece o bloqueio de anúncios e as prioridades de rede criados pelas versões antigas.
+- O download passa a ser `Rigwise-win-x64.zip`.
+
 ## 0.12.2
 - **Os backups dos ajustes e o histórico já não se perdem com um ficheiro estragado.** São gravados de forma
   segura (um corte de luz deixa o ficheiro antigo ou o novo, nunca meio); um ficheiro estragado fica guardado

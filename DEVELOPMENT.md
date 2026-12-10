@@ -1,11 +1,11 @@
-# PC Optimizer (Windows)
+# Rigwise (Windows)
 
 App para diagnosticar, otimizar e vigiar um PC com Windows 10/11. Feita em C# / .NET 8 / WPF.
 
 ## Como correr
 
 ```bash
-dotnet run --project src/PCOptimizer.App
+dotnet run --project src/Rigwise.App
 ```
 
 A app abre sem permissões de administrador. Quando uma ação precisa delas, oferece **"Abrir como administrador"**.
@@ -39,7 +39,7 @@ Só lê: nunca muda nada sozinha. Só avisa coisas novas.
 
 ```
 src/
-  PCOptimizer.Core/   lógica (sem interface)
+  Rigwise.Core/   lógica (sem interface)
     Ai/               assistente (Claude, Ollama local, Claude no browser)
     Benchmark/        medições antes/depois e histórico da saúde
     Diagnostics/      verificações, ferramentas, leitura de minidumps (CrashDumps)
@@ -53,10 +53,10 @@ src/
     Settings/         definições, arrancar com o Windows
     Storage/          discos, programas, pastas, limpeza
     Updates/          atualizações (GitHub Releases) e instalador por utilizador
-  PCOptimizer.App/    interface WPF
-  PCOptimizer.Cli/    linha de comandos para testar o Core (só leituras)
+  Rigwise.App/    interface WPF
+  Rigwise.Cli/    linha de comandos para testar o Core (só leituras)
 tests/
-  PCOptimizer.Tests/  xUnit: regras de segurança, minidumps, Reciclagem, simulação, drivers
+  Rigwise.Tests/  xUnit: regras de segurança, minidumps, Reciclagem, simulação, drivers
 build/
   publish.ps1         testes + ZIP para as Releases (-Release cria a Release no GitHub)
 ```
@@ -64,7 +64,7 @@ build/
 ### Interface (desde a 0.12)
 
 - **Continua WPF**, não Electron. Uma reescrita em Electron + React obrigava a refazer ~10 mil linhas de interface e a pôr uma ponte IPC até um processo .NET com administrador, e a app ficava >100 MB. A interface chama o Core diretamente, no mesmo processo.
-- **Cores e estilos** em `App.xaml` (`BgBrush`, `CardBrush`, `AccentBrush` #2878FF, `SideNavButton`, `Icon`…) e as cores usadas no código em `Palette` (`ViewModels.cs`). Ícones: fonte *Segoe Fluent Icons* (Windows 11), com *Segoe MDL2 Assets* de reserva (Windows 10). Letra: **Inter 4.1** embutida no exe (`src/PCOptimizer.App/Fonts/`, recurso `AppFont`), com Segoe UI de reserva; funciona sem internet. Usam-se 4 pesos estáticos (Regular, Medium, SemiBold, Bold) porque o WPF lida mal com fontes variáveis. Licença SIL OFL 1.1 em `Fonts/Inter-OFL.txt`, copiada para junto do exe.
+- **Cores e estilos** em `App.xaml` (`BgBrush`, `CardBrush`, `AccentBrush` #2878FF, `SideNavButton`, `Icon`…) e as cores usadas no código em `Palette` (`ViewModels.cs`). Ícones: fonte *Segoe Fluent Icons* (Windows 11), com *Segoe MDL2 Assets* de reserva (Windows 10). Letra: **Inter 4.1** embutida no exe (`src/Rigwise.App/Fonts/`, recurso `AppFont`), com Segoe UI de reserva; funciona sem internet. Usam-se 4 pesos estáticos (Regular, Medium, SemiBold, Bold) porque o WPF lida mal com fontes variáveis. Licença SIL OFL 1.1 em `Fonts/Inter-OFL.txt`, copiada para junto do exe.
 - **Menu lateral**: `MainWindow.Areas.cs` liga cada área às abas que já existiam (uma área com várias abas mostra separadores por cima).
 - **Início**: `MainWindow.Dashboard.cs` (cartões ao vivo, cabeçalho, atividade recente). Tudo é lido de 5 em 5 s **só com o Início à vista** e a janela não minimizada; se se sair do Início a meio, as leituras dessa volta não se mostram. Os limites Bom/Atenção/Crítico estão em `Core/Hardware/Dashboard.cs`, com testes, e são os mesmos do resto da app.
   - CPU: uso pelo `CpuSampler` (GetSystemTimes); temperatura pelo `CpuThermal` (LibreHardwareMonitor com PawnIO e administrador, aberto uma vez e reaberto se falhar; senão zonas ACPI válidas). Sem temperatura o cartão diz porquê (falta administrador, falta PawnIO, indisponível).
@@ -96,12 +96,12 @@ O tamanho de design mínimo é 1040×640 DIP (`DesignMinWidth/Height`, `MainWind
 - Estabilidade: um ecrã azul é um crash confirmado (3 = crítico); um "desligou-se de repente" só é suspeito (pode ser falta de luz) e nunca passa de Atenção sozinho.
 - Só há uma análise de cada vez (todos os botões que a lançam passam pelo `RunScanAsync`). Se falhar, o Início diz "A análise falhou" em vez de ficar em "A analisar…".
 
-Os dados ficam em `%LOCALAPPDATA%\PCOptimizer` (histórico, definições, backups dos ajustes, medições).
+Os dados ficam em `%LOCALAPPDATA%\Rigwise` (histórico, definições, backups dos ajustes, medições).
 
 ## Testes
 
 ```bash
-dotnet test tests/PCOptimizer.Tests
+dotnet test tests/Rigwise.Tests
 ```
 
 `MonitoringTests` cobre cancelamento e processos (reais), tempo limite do WMI, `GpuMonitor` (fontes simuladas: deduplicação, cache, leitura velha, último a cancelar), prioridade NVIDIA > AMD/Intel, validação de temperaturas e pontuação quando uma verificação falha. `LocTests` corre `build/i18n.py missing` e exige "0 sem tradução" (precisa de Python). Testes com fontes simuladas **não** contam como validação em hardware: ver a matriz.
@@ -111,16 +111,16 @@ Os testes da Reciclagem enviam ficheiros de teste para a Reciclagem e confirmam 
 ## Linha de comandos (só leituras)
 
 ```bash
-dotnet run --project src/PCOptimizer.Cli -- diag
+dotnet run --project src/Rigwise.Cli -- diag
 ```
 
 Outros comandos: `tweaks`, `startup`, `net [host]`, `dns`, `bloat`, `leak`, `monitor 30`, `drivers`, `driver-offers`, `crashes [pasta]`, `metrics`, `disk`.
 
 ## Desenvolvimento
 
-- Capturas de ecrã: `PCOptimizer.exe --screenshots <pasta> [--only <NomeDaAba>]`.
-- Para testar sem mexer nos dados reais: `PCOPT_HISTORY_FILE`, `PCOPT_SETTINGS_FILE`, `PCOPT_METRICS_FILE`.
-- Versões: subir `<Version>` em `PCOptimizer.App.csproj`, escrever as novidades no `CHANGELOG.md` e enviar a tag
+- Capturas de ecrã: `Rigwise.exe --screenshots <pasta> [--only <NomeDaAba>]`.
+- Para testar sem mexer nos dados reais: `RIGWISE_HISTORY_FILE`, `RIGWISE_SETTINGS_FILE`, `RIGWISE_METRICS_FILE`.
+- Versões: subir `<Version>` em `Rigwise.App.csproj`, escrever as novidades no `CHANGELOG.md` e enviar a tag
   (`git tag v0.9.4` e `git push origin v0.9.4`): o GitHub Actions testa, faz o ZIP e cria a Release.
   Sem a tag, `build\publish.ps1 -Release` faz o mesmo no PC (precisa do gh com login).
   O atualizador só vê as Releases se o repositório for público.

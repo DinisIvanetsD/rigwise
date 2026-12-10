@@ -12,7 +12,7 @@
     <DisplayName>Rigwise</DisplayName>
     <PublisherDisplayName>Rigwise</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
-    <!-- os ajustes mudam definições do Windows (HKCU) e os dados ficam em %LOCALAPPDATA%\PCOptimizer:
+    <!-- os ajustes mudam definições do Windows (HKCU) e os dados ficam em %LOCALAPPDATA%\Rigwise:
          sem isto o Windows desviava essas escritas para uma cópia privada e os ajustes não faziam nada -->
     <desktop6:RegistryWriteVirtualization>disabled</desktop6:RegistryWriteVirtualization>
     <desktop6:FileSystemWriteVirtualization>disabled</desktop6:FileSystemWriteVirtualization>
@@ -25,12 +25,12 @@
     <Resource Language="en-US" />
   </Resources>
   <Applications>
-    <Application Id="Rigwise" Executable="PCOptimizer.exe" EntryPoint="Windows.FullTrustApplication">
+    <Application Id="Rigwise" Executable="Rigwise.exe" EntryPoint="Windows.FullTrustApplication">
       <uap:VisualElements DisplayName="Rigwise" Description="Rigwise" BackgroundColor="transparent"
         Square150x150Logo="Assets\Square150x150Logo.png" Square44x44Logo="Assets\Square44x44Logo.png" />
       <Extensions>
         <!-- rigwise.exe em %LOCALAPPDATA%\Microsoft\WindowsApps: caminho fixo para "Arrancar com o Windows" -->
-        <uap3:Extension Category="windows.appExecutionAlias" Executable="PCOptimizer.exe" EntryPoint="Windows.FullTrustApplication">
+        <uap3:Extension Category="windows.appExecutionAlias" Executable="Rigwise.exe" EntryPoint="Windows.FullTrustApplication">
           <uap3:AppExecutionAlias>
             <desktop:ExecutionAlias Alias="rigwise.exe" />
           </uap3:AppExecutionAlias>

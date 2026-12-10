@@ -92,7 +92,7 @@ assign letter=$letter
     Remove-Item -LiteralPath "$($letter):\pasta" -Recurse -Force
     Write-Host 'Ficheiros apagados. A recuperar...'
 
-    dotnet run --project (Join-Path $project 'src\PCOptimizer.Cli') --configuration Debug -- recover "$($letter):" --out $out --keep-folders --limit 50 $(if ($Trace) { '--trace' })
+    dotnet run --project (Join-Path $project 'src\Rigwise.Cli') --configuration Debug -- recover "$($letter):" --out $out --keep-folders --limit 50 $(if ($Trace) { '--trace' })
     if ($LASTEXITCODE -ne 0) { throw 'O comando recover falhou.' }
 
     # em FAT/exFAT a primeira letra do nome de um apagado perde-se (vira "_"), por isso compara-se pelo conteúdo (SHA-256), não pelo nome

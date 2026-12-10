@@ -10,7 +10,7 @@ Respostas prontas para copiar para o formulário em https://signpath.org/apply (
 | Code signing policy | https://rigwise-vercel.vercel.app/codesigning.html |
 | License | MIT (OSI approved), no proprietary components |
 | Maintainer | DinisIvanetsD (one-person project, 2FA enabled on GitHub) |
-| What is signed | `PCOptimizer.exe` and the app's own DLLs in the release ZIP `PCOptimizer-win-x64.zip` |
+| What is signed | `Rigwise.exe` and the app's own DLLs in the release ZIP `Rigwise-win-x64.zip` |
 | Build | GitHub Actions, `.github/workflows/release.yml`, runs on every `v*` tag on the public repository: `dotnet test`, then `dotnet publish -c Release -r win-x64 --self-contained` |
 
 **Short description:**

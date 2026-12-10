@@ -20,13 +20,13 @@ jobs:
           dotnet-version: 8.0.x
 
       - name: Testes
-        run: dotnet test tests/PCOptimizer.Tests -c Release
+        run: dotnet test tests/Rigwise.Tests -c Release
 
       - name: Compilar a app
         shell: pwsh
         run: |
-          $app = "publish/PC Optimizer"
-          dotnet publish src/PCOptimizer.App -c Release -r win-x64 --self-contained true -o $app
+          $app = "publish/Rigwise"
+          dotnet publish src/Rigwise.App -c Release -r win-x64 --self-contained true -o $app
           if ($LASTEXITCODE -ne 0) { throw 'O publish falhou.' }
           $full = (Resolve-Path $app).Path
           Get-ChildItem $app -Recurse -File -Exclude *.pdb | ForEach-Object { $_.FullName.Substring($full.Length + 1) } | Set-Content "$app/files.txt" -Encoding utf8
@@ -40,7 +40,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: rigwise-unsigned
-          path: publish/PC Optimizer
+          path: publish/Rigwise
 
       - name: Assinar (SignPath)
         if: vars.SIGNPATH_ENABLED == 'true'
@@ -59,16 +59,22 @@ jobs:
         shell: pwsh
         run: |
           # sem assinatura não se publica: se a pasta não veio, o passo falha
-          if (-not (Test-Path publish/signed/PCOptimizer.exe)) { throw 'A SignPath não devolveu a app assinada.' }
-          Copy-Item publish/signed/* "publish/PC Optimizer" -Recurse -Force
+          if (-not (Test-Path publish/signed/Rigwise.exe)) { throw 'A SignPath não devolveu a app assinada.' }
+          Copy-Item publish/signed/* "publish/Rigwise" -Recurse -Force
 
       - name: ZIP da app
         shell: pwsh
         run: |
-          $app = "publish/PC Optimizer"
-          Compress-Archive -Path $app -DestinationPath publish/PCOptimizer-win-x64.zip
+          $app = "publish/Rigwise"
+          Compress-Archive -Path $app -DestinationPath publish/Rigwise-win-x64.zip
+          # Ponte para quem ainda tem uma versão com o nome antigo: o atualizador dessas versões só descarrega
+          # PCOptimizer-win-x64.zip e só abre PCOptimizer.exe. Este ZIP é o mesmo, com uma cópia do Rigwise.exe com esse nome;
+          # ao abrir, a app muda-se para a pasta nova e apaga a cópia. shortcut: tirar quando já ninguém usar a 0.12.x ou anterior.
+          Copy-Item $app publish/bridge -Recurse
+          Copy-Item publish/bridge/Rigwise.exe publish/bridge/PCOptimizer.exe
+          Compress-Archive -Path publish/bridge -DestinationPath publish/PCOptimizer-win-x64.zip
           # a versão da app tem de ser a da tag: senão o atualizador anunciava uma versão e instalava outra
-          $version = (Get-Item "$app/PCOptimizer.exe").VersionInfo.ProductVersion -replace '\+.*$', ''
+          $version = (Get-Item "$app/Rigwise.exe").VersionInfo.ProductVersion -replace '\+.*$', ''
           if ("v$version" -ne "${{ github.ref_name }}") { throw "A tag ${{ github.ref_name }} não bate com a versão da app ($version)." }
           $log = Get-Content CHANGELOG.md -Raw -Encoding UTF8
           $m = [regex]::Match($log, "(?ms)^## $([regex]::Escape($version))\b[^\r\n]*\r?\n(.*?)(?=^## |\z)")
@@ -79,4 +85,4 @@ jobs:
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "${{ github.ref_name }}" publish/PCOptimizer-win-x64.zip --title "Rigwise $env:VERSION" --notes-file publish/notas.md
+        run: gh release create "${{ github.ref_name }}" publish/Rigwise-win-x64.zip publish/PCOptimizer-win-x64.zip --title "Rigwise $env:VERSION" --notes-file publish/notas.md

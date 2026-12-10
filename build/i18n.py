@@ -1,9 +1,9 @@
 """
-Ferramenta de tradução do PC Optimizer.
+Ferramenta de tradução do Rigwise.
 
   python build/i18n.py wrap      põe Loc.T(...) à volta dos textos em português do código C#
   python build/i18n.py extract   lista as chaves (como o Loc as constrói) -> build/i18n-keys.json
-  python build/i18n.py missing   chaves sem tradução em src/PCOptimizer.Core/Util/en.json
+  python build/i18n.py missing   chaves sem tradução em src/Rigwise.Core/Util/en.json
 
 Os textos usados para ler a saída do Windows (Regex, Contains, Split, ...), os padrões de
 switch/case, as constantes e os scripts (strings \"\"\"...\"\"\") nunca são tocados.
@@ -15,8 +15,8 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SRC = [os.path.join(ROOT, 'src', 'PCOptimizer.App'), os.path.join(ROOT, 'src', 'PCOptimizer.Core')]
-EN_JSON = os.path.join(ROOT, 'src', 'PCOptimizer.Core', 'Util', 'en.json')
+SRC = [os.path.join(ROOT, 'src', 'Rigwise.App'), os.path.join(ROOT, 'src', 'Rigwise.Core')]
+EN_JSON = os.path.join(ROOT, 'src', 'Rigwise.Core', 'Util', 'en.json')
 SKIP_FILES = {'Loc.cs'}
 
 # palavras soltas (não ".com" de um endereço nem partes de caminhos)
@@ -223,10 +223,10 @@ def wrap_file(path):
     edits = sorted([(l.end, ')') for l in lits] + [(l.start, 'Loc.T(') for l in lits], key=lambda e: e[0], reverse=True)
     for pos, text in edits:
         src = src[:pos] + text + src[pos:]
-    if lits and 'using PCOptimizer.Core.Util;' not in src and 'namespace PCOptimizer.Core.Util' not in src:
+    if lits and 'using Rigwise.Core.Util;' not in src and 'namespace Rigwise.Core.Util' not in src:
         m = re.search(r'^(using [^\n]+\n)+', src, re.M)
         insert = m.end() if m else 0
-        src = src[:insert] + 'using PCOptimizer.Core.Util;\n' + src[insert:]
+        src = src[:insert] + 'using Rigwise.Core.Util;\n' + src[insert:]
     if lits:
         with open(path, 'w', encoding='utf-8-sig', newline='') as f:
             f.write(src)
@@ -278,7 +278,7 @@ def extract():
             # no XAML tudo o que é texto é interface (só fica de fora o que não tem letras ou é técnico)
             if m.group(1) == 'Tag' and ' ' not in v:
                 continue  # Tag sem espaços = identificador usado no código, não texto
-            if re.search(r"[A-Za-zÀ-ú]{2,}", v) and not re.match(r"^(PC Optimizer|PC Optimizer overlay|CPU|RAM|DNS|SSD|HDD|XMP|MENU|Monitor|Drivers|Ping|Jitter|App|English|Português|10 min|Ctrl \+ .*|PCOptimizer.*\.zip)$", v):
+            if re.search(r"[A-Za-zÀ-ú]{2,}", v) and not re.match(r"^(Rigwise|Rigwise overlay|CPU|RAM|DNS|SSD|HDD|XMP|MENU|Monitor|Drivers|Ping|Jitter|App|English|Português|10 min|Ctrl \+ .*|Rigwise.*\.zip)$", v):
                 keys.setdefault(v, os.path.relpath(path, ROOT))
     return keys
 

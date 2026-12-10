@@ -9,7 +9,7 @@ obj/
 /screenshots/
 
 
-# ficheiros de trabalho da tradução (as traduções ficam em src/PCOptimizer.Core/Util/en.json)
+# ficheiros de trabalho da tradução (as traduções ficam em src/Rigwise.Core/Util/en.json)
 /build/i18n/
 /build/i18n-*.json
 /build/i18n-*.txt

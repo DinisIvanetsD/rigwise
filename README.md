@@ -12,7 +12,7 @@
 ![Free](https://img.shields.io/badge/price-free-3fb950)
 [![License: MIT](https://img.shields.io/badge/license-MIT-555555)](LICENSE)
 
-### [⬇ Download](https://github.com/DinisIvanetsD/rigwise/releases/latest/download/PCOptimizer-win-x64.zip) · [Website](https://rigwise-vercel.vercel.app)
+### [⬇ Download](https://github.com/DinisIvanetsD/rigwise/releases/latest/download/Rigwise-win-x64.zip) · [Website](https://rigwise-vercel.vercel.app)
 
 <img src="docs/img/diag-en.png" width="820" alt="Rigwise diagnostics">
 
@@ -39,8 +39,8 @@ In **English** and **Portuguese**. No ads, no account, none of your data sent an
 
 ## Install
 
-1. [Download the ZIP](https://github.com/DinisIvanetsD/rigwise/releases/latest/download/PCOptimizer-win-x64.zip) and extract it (right-click › Extract All).
-2. Open `PCOptimizer.exe`. If Windows shows the blue SmartScreen warning, click **More info › Run anyway** (the app isn't code-signed yet).
+1. [Download the ZIP](https://github.com/DinisIvanetsD/rigwise/releases/latest/download/Rigwise-win-x64.zip) and extract it (right-click › Extract All).
+2. Open `Rigwise.exe`. If Windows shows the blue SmartScreen warning, click **More info › Run anyway** (the app isn't code-signed yet).
 3. Go to **Settings › Install on the PC** to add it to the Start menu. It then updates itself.
 
 ---
@@ -59,7 +59,7 @@ In **English** and **Portuguese**. No ads, no account, none of your data sent an
 - **Discos**: saúde (SMART), velocidade, duplicados, cópia de segurança e **recuperar ficheiros apagados**.
 - **Teste de RAM** sem reiniciar e **Histórico** de tudo o que mudou, com Desfazer.
 
-**Instalar:** descarrega o ZIP, extrai-o e abre o `PCOptimizer.exe`. Se aparecer o aviso azul do Windows, clica em **Mais informações › Executar mesmo assim** (a app ainda não tem assinatura digital paga). Depois, em **Definições › Instalar no PC**, fica no Menu Iniciar e atualiza-se sozinha.
+**Instalar:** descarrega o ZIP, extrai-o e abre o `Rigwise.exe`. Se aparecer o aviso azul do Windows, clica em **Mais informações › Executar mesmo assim** (a app ainda não tem assinatura digital paga). Depois, em **Definições › Instalar no PC**, fica no Menu Iniciar e atualiza-se sozinha.
 
 </details>
 
@@ -68,5 +68,5 @@ In **English** and **Portuguese**. No ads, no account, none of your data sent an
 The source code is in this repository (C# / .NET 8 / WPF). See [DEVELOPMENT.md](DEVELOPMENT.md) for how to build and run it.
 
 ```bash
-dotnet run --project src/PCOptimizer.App
+dotnet run --project src/Rigwise.App
 ```
