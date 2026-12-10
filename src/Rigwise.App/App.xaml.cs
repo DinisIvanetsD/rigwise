@@ -81,6 +81,17 @@ public partial class App : Application
             return;
         }
 
+        // cópia de segurança agendada (Tarefas Agendadas): sem janelas; 0 = copiada, 1 = erro, 2 = sem destino
+        if (args.Contains(Rigwise.Core.Storage.BackupSchedule.Argument))
+        {
+            _ = Task.Run(() =>
+            {
+                try { return Rigwise.Core.Storage.BackupSchedule.RunScheduled(AppSettings.Current) is null ? 2 : 0; }
+                catch (Exception ex) { Log(ex); return 1; }
+            }).ContinueWith(t => Dispatcher.Invoke(() => Shutdown(t.Result)));
+            return;
+        }
+
         // atualização sem janelas: 0 = atualizada (ou já estava), 1 = erro
         if (args.Contains("--update"))
         {

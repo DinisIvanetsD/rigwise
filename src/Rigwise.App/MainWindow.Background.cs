@@ -3,6 +3,7 @@ using System.Windows.Threading;
 using Rigwise.Core.Diagnostics;
 using Rigwise.Core.Maintenance;
 using Rigwise.Core.Network;
+using Rigwise.Core.Settings;
 using Rigwise.Core.Updates;
 using Rigwise.Core.Util;
 using Forms = System.Windows.Forms;
@@ -32,12 +33,13 @@ public partial class MainWindow
         await NotifyNewCrashAsync();
 
         _maintenanceTimer = new DispatcherTimer { Interval = TimeSpan.FromMinutes(30) };
-        _maintenanceTimer.Tick += async (_, _) => { await NotifyNewCrashAsync(); await MaintenanceIfDueAsync(); };
+        _maintenanceTimer.Tick += async (_, _) => { await NotifyNewCrashAsync(); await MaintenanceIfDueAsync(); await SmartChecksAsync(); };
         _maintenanceTimer.Start();
         // a primeira verificação espera uns minutos para não pesar no arranque do Windows
         // o Windows só regista o ecrã azul depois de ler o minidump, às vezes já com a app aberta: volta a ver
         _ = Task.Delay(TimeSpan.FromMinutes(3)).ContinueWith(_ => Dispatcher.BeginInvoke(async () => { await NotifyNewCrashAsync(); await MaintenanceIfDueAsync(); }));
         _ = NotifyHeavyAdblockAsync();
+        StartMetricsLog();
 
         if (!Packaging.IsPackaged && S.CheckUpdates && (S.LastUpdateCheck is not DateTime last || DateTime.Now - last > TimeSpan.FromHours(20)))
             _ = CheckUpdatesAsync(quiet: true);
@@ -66,11 +68,40 @@ public partial class MainWindow
 
     // ------------------------------------------------------------------ notificações
 
-    void Notify(string title, string text, string tab, bool important)
+    /// <summary>
+    /// Passa pelo centro de notificações (assunto silenciado, repetida, jogo aberto, horas de silêncio) e só mostra
+    /// o balão quando ele deixa. Fica sempre no registo da aba Notificações.
+    /// </summary>
+    void Notify(string category, string title, string text, string tab, bool important, string? key = null, TimeSpan? cooldown = null)
     {
-        if (!S.Notifications || _tray is null) return;
+        var d = NotificationCenter.Submit(S, category, title, text, tab, important, key, cooldown ?? TimeSpan.FromDays(7), _game != null, DateTime.Now);
+        if (_notificationsLoaded) LoadNotifications();
+        if (d != NotifyDecision.Show || _tray is null) return;
         _balloonTab = tab;
         _tray.ShowBalloonTip(10_000, title, text, important ? Forms.ToolTipIcon.Warning : Forms.ToolTipIcon.Info);
+    }
+
+    /// <summary>Avisos inteligentes que correm com a manutenção (de 30 em 30 min): cópia atrasada e proteções em risco.</summary>
+    async Task SmartChecksAsync()
+    {
+        if (ScreenshotMode) return;
+        try
+        {
+            if (S.BackupScheduledFrequency is { } freq)
+            {
+                if (AppSettings.LastBackupOnDisk() is DateTime disk && (S.LastBackup is not DateTime mine || disk > mine)) S.LastBackup = disk;
+                if (Rigwise.Core.Storage.BackupSchedule.IsOverdue(S.LastBackup, freq, DateTime.Now))
+                {
+                    var when = S.LastBackup is DateTime l ? Loc.T($"A última foi a {l:dd/MM HH:mm}.") : Loc.T("Ainda não há nenhuma.");
+                    Notify(NotifyCategory.Backup, Loc.T("A cópia de segurança está atrasada"), when + " " + Loc.T("Abre as Definições › Cópia de segurança."),
+                        "settings", false, "backup:overdue", TimeSpan.FromDays(1));
+                }
+            }
+            var sec = await Rigwise.Core.Security.SecurityCenter.ReadAsync();
+            foreach (var i in sec.Items.Where(i => i.State == Rigwise.Core.Security.ProtectionState.AtRisk).Take(2))
+                Notify(NotifyCategory.Security, Loc.T($"Proteção em risco: {i.Name}"), i.Advice ?? i.Detail, "security", true, "security:" + i.Key);
+        }
+        catch (Exception ex) { App.Log(ex); }
     }
 
     void OpenBalloonTarget()
@@ -84,6 +115,8 @@ public partial class MainWindow
             "settings" => SettingsTab,
             "history" => HistoryTab,
             "network" => NetworkTab,
+            "security" => SecurityTab,
+            "notifications" => NotificationsTab,
             _ => MonitorTab,
         };
     }
@@ -106,7 +139,7 @@ public partial class MainWindow
             S.Save();
             if (backlog) return; // primeira vez com esta versão: um crash de ontem não é novidade
             var hint = CrashDumps.ParameterHint(last) ?? Loc.T("abre o Diagnóstico para ver a causa");
-            Notify(Loc.T($"O PC teve um ecrã azul {EventLogCheck.WhenText(last.When)}"), $"{last.CodeName}: {hint}", "diag", true);
+            Notify(NotifyCategory.Crash, Loc.T($"O PC teve um ecrã azul {EventLogCheck.WhenText(last.When)}"), $"{last.CodeName}: {hint}", "diag", true);
         }
         catch (Exception ex) { App.Log(ex); }
     }
@@ -120,7 +153,7 @@ public partial class MainWindow
             var count = await Task.Run(HostsBlocker.BlockedCount);
             if (count <= HostsBlocker.TooMany || !S.NotifiedKeys.Add("hosts:heavy")) return;
             S.Save();
-            Notify(Loc.T("O bloqueio de anúncios está a deixar a internet lenta"), Loc.T("A lista antiga é grande demais. Abre a aba Rede e carrega em Atualizar lista."), "network", true);
+            Notify(NotifyCategory.Network, Loc.T("O bloqueio de anúncios está a deixar a internet lenta"), Loc.T("A lista antiga é grande demais. Abre a aba Rede e carrega em Atualizar lista."), "network", true);
         }
         catch (Exception ex) { App.Log(ex); }
     }
@@ -144,7 +177,7 @@ public partial class MainWindow
             var progress = new Progress<string>(t => MaintenanceStatus.Text = t);
             var notices = await MaintenanceRunner.RunAsync(S, progress);
             foreach (var n in notices.OrderByDescending(n => n.Important).Take(2))
-                Notify(n.Title, n.Text, n.Tab, n.Important);
+                Notify(NotifyCategory.Maintenance, n.Title, n.Text, n.Tab, n.Important);
             if (manual)
                 MessageBox.Show(this, notices.Count == 0
                         ? Loc.T("Verificação feita: nada de novo para te avisar ✓")
@@ -189,7 +222,7 @@ public partial class MainWindow
             CheckUpdateButton.Style = (Style)FindResource("PrimaryButton");
             UpdateBadge.Visibility = Visibility.Visible;
             if (quiet && S.SkippedVersion != rel.Tag)
-                Notify(Loc.T("Há uma versão nova do Rigwise"), Loc.T($"Versão {rel.Version.ToString(3)}. Abre as Definições para atualizar."), "settings", false);
+                Notify(NotifyCategory.AppUpdate, Loc.T("Há uma versão nova do Rigwise"), Loc.T($"Versão {rel.Version.ToString(3)}. Abre as Definições para atualizar."), "settings", false, "app-update:" + rel.Tag, TimeSpan.FromDays(30));
         }
     }
 

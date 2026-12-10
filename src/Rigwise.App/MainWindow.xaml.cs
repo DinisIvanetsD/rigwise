@@ -799,6 +799,15 @@ public partial class MainWindow : Window
         if (Tabs.SelectedItem == DiagTab && RecHistory.ItemsSource is null) LoadRecordings();
         if (Tabs.SelectedItem == ComponentsTab) _ = EnsureComponentsLoadedAsync();
         if (Tabs.SelectedItem == HealthTab && !_healthLoaded) _ = LoadHealthCenterAsync();
+        if (Tabs.SelectedItem == SecurityTab && !_securityLoaded) _ = LoadSecurityAsync();
+        if (Tabs.SelectedItem == AnalyticsTab) _ = LoadAnalyticsAsync();
+        if (Tabs.SelectedItem == UpdatesTab && !_wuLoaded) _ = LoadWindowsUpdateAsync();
+        if (Tabs.SelectedItem == PeripheralsTab && !_periphLoaded) _ = LoadPeripheralsAsync();
+        if (Tabs.SelectedItem == WifiTab && !_wifiLoaded) _ = LoadWifiAsync();
+        if (Tabs.SelectedItem == ServicesTab && !_servicesLoaded) _ = LoadServicesAsync();
+        if (Tabs.SelectedItem == InventoryTab && !_pcsLoaded) LoadPcs();
+        if (Tabs.SelectedItem == NotificationsTab) LoadNotifications();
+        UpdateProcessTimer();
 
         // manter o menu sincronizado quando a página muda por código (ex.: "Ver programas de arranque")
         SyncNav();

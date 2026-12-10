@@ -1,5 +1,6 @@
 using System.IO;
 using System.Windows;
+using System.Windows.Controls;
 using Rigwise.Core.Storage;
 using Rigwise.Core.Util;
 
@@ -18,6 +19,71 @@ public partial class MainWindow
         BackupDestinationText.Text = S.BackupDestination is { } d ? Loc.T("Destino: ") + d : Loc.T("Escolhe um destino (de preferência outro disco ou uma pen USB).");
         BackupRunButton.IsEnabled = S.BackupDestination != null;
         BackupStatus.Text = S.LastBackup is { } last ? Loc.T($"Última cópia: {last:g}") : "";
+        if (BackupHourCombo.Items.Count == 0)
+        {
+            foreach (var dow in new[] { DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday, DayOfWeek.Saturday, DayOfWeek.Sunday })
+                BackupDayCombo.Items.Add(new ComboBoxItem { Content = System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.GetDayName(dow), Tag = dow });
+            BackupDayCombo.SelectedIndex = 6;
+            for (var h = 0; h < 24; h++) BackupHourCombo.Items.Add(new ComboBoxItem { Content = $"{h:00}:00", Tag = h });
+            BackupHourCombo.SelectedIndex = 20;
+        }
+        _ = RefreshBackupScheduleAsync();
+    }
+
+    async Task RefreshBackupScheduleAsync()
+    {
+        try
+        {
+            var info = await BackupSchedule.ReadAsync();
+            BackupUnscheduleButton.Visibility = info?.Exists == true ? Visibility.Visible : Visibility.Collapsed;
+            BackupScheduleStatus.Text = info is null ? Loc.T("Não deu para ler as Tarefas Agendadas.")
+                : !info.Exists ? Loc.T("Sem agendamento.")
+                : info.Enabled == false ? Loc.T("A tarefa existe mas está desativada nas Tarefas Agendadas.")
+                : Loc.T($"Próxima cópia: {(info.NextRun is DateTime n ? n.ToString("g") : "—")}") + BackupSchedule.LastRunText(info);
+            if (info is { Exists: false } && S.BackupScheduledFrequency != null) { S.BackupScheduledFrequency = null; S.Save(); }
+        }
+        catch (Exception ex) { App.Log(ex); }
+    }
+
+    void BackupFreq_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (BackupDayCombo is null) return;
+        BackupDayCombo.Visibility = (BackupFreqCombo.SelectedItem as ComboBoxItem)?.Tag as string == "Weekly" ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    async void BackupSchedule_Click(object sender, RoutedEventArgs e)
+    {
+        if (S.BackupDestination is null)
+        {
+            BackupScheduleStatus.Text = Loc.T("Escolhe primeiro o destino da cópia.");
+            return;
+        }
+        var freq = (BackupFreqCombo.SelectedItem as ComboBoxItem)?.Tag as string == "Daily" ? BackupFrequency.Daily : BackupFrequency.Weekly;
+        var day = (BackupDayCombo.SelectedItem as ComboBoxItem)?.Tag is DayOfWeek d ? d : DayOfWeek.Sunday;
+        var hour = (BackupHourCombo.SelectedItem as ComboBoxItem)?.Tag is int h ? h : 20;
+        var at = new TimeOnly(hour, 0);
+        if (!Confirm(Loc.T($"Agendar a cópia de segurança {BackupSchedule.Describe(freq, day, at)}?\n\nFica nas Tarefas Agendadas do Windows. Dá para desfazer no Histórico."))) return;
+        try
+        {
+            BackupScheduleStatus.Text = await BackupSchedule.CreateAsync(freq, day, at);
+            S.BackupScheduledFrequency = freq;
+            S.Save();
+            await RefreshBackupScheduleAsync();
+        }
+        catch (Exception ex) { BackupScheduleStatus.Text = Ui.Error(ex, ""); }
+    }
+
+    async void BackupUnschedule_Click(object sender, RoutedEventArgs e)
+    {
+        if (!Confirm(Loc.T("Apagar o agendamento da cópia de segurança? As cópias já feitas ficam no destino."))) return;
+        try
+        {
+            BackupScheduleStatus.Text = await BackupSchedule.RemoveAsync();
+            S.BackupScheduledFrequency = null;
+            S.Save();
+            BackupUnscheduleButton.Visibility = Visibility.Collapsed;
+        }
+        catch (Exception ex) { BackupScheduleStatus.Text = Ui.Error(ex, ""); }
     }
 
     void BackupFolders_Click(object sender, RoutedEventArgs e)

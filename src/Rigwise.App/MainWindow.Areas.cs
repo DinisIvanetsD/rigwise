@@ -1,10 +1,10 @@
-using System.Windows;
+﻿using System.Windows;
 using System.Windows.Controls;
 
 namespace Rigwise.App;
 
 /// <summary>
-/// O menu lateral tem 11 áreas; cada área junta as abas de um assunto e mostra-as como separadores ao lado do menu.
+/// O menu lateral tem 8 áreas; cada área junta as abas de um assunto e mostra-as como separadores ao lado do menu.
 /// As abas continuam a ser as mesmas: só muda a forma de lá chegar.
 /// </summary>
 public partial class MainWindow
@@ -12,16 +12,13 @@ public partial class MainWindow
     public static readonly (string Key, string[] Tabs)[] Areas =
     {
         ("home", new[] { "HomeTab" }),
-        ("pc", new[] { "ComponentsTab", "MonitorTab" }),
-        ("games", new[] { "FpsTab" }),
-        ("analyze", new[] { "DiagTab" }),
-        ("optimize", new[] { "OptimizeTab", "StartupTab", "AppsTab" }),
-        ("health", new[] { "HealthTab", "RamTab" }),
-        ("storage", new[] { "StorageTab" }),
-        ("network", new[] { "NetworkTab" }),
-        ("drivers", new[] { "DriversTab" }),
-        ("history", new[] { "HistoryTab" }),
-        ("settings", new[] { "SettingsTab" }),
+        ("pc", new[] { "ComponentsTab", "PeripheralsTab", "MonitorTab", "ProcessesTab", "AnalyticsTab", "InventoryTab" }),
+        ("analyze", new[] { "DiagTab", "FpsTab" }),
+        ("optimize", new[] { "OptimizeTab", "StartupTab", "ServicesTab", "AppsTab", "StorageTab" }),
+        ("health", new[] { "HealthTab", "RamTab", "DriversTab" }),
+        ("security", new[] { "SecurityTab", "UpdatesTab" }),
+        ("network", new[] { "NetworkTab", "WifiTab" }),
+        ("more", new[] { "HistoryTab", "SettingsTab", "NotificationsTab" }),
     };
 
     /// <summary>A área de uma aba.</summary>

@@ -28,6 +28,17 @@ public sealed class AppSettings
     /// <summary>O que já foi avisado (para não repetir a mesma notificação).</summary>
     public HashSet<string> NotifiedKeys { get; set; } = new();
 
+    // centro de notificações (NotificationCenter)
+    /// <summary>Quando cada notificação com chave apareceu (para não a repetir antes do tempo).</summary>
+    public Dictionary<string, DateTime> NotifiedAt { get; set; } = new();
+    /// <summary>Assuntos silenciados (NotifyCategory).</summary>
+    public HashSet<string> MutedNotifyCategories { get; set; } = new();
+    /// <summary>Durante um jogo as notificações ficam só no registo da app.</summary>
+    public bool QuietWhileGaming { get; set; } = true;
+    public bool QuietHours { get; set; }
+    public int QuietFrom { get; set; } = 23;
+    public int QuietTo { get; set; } = 8;
+
     // janela
     public double? WindowLeft { get; set; }
     public double? WindowTop { get; set; }
@@ -64,6 +75,8 @@ public sealed class AppSettings
     public List<string> BackupFolders { get; set; } = new();
     public string? BackupDestination { get; set; }
     public DateTime? LastBackup { get; set; }
+    /// <summary>Frequência da cópia agendada nas Tarefas do Windows (null = sem agendamento). Serve para avisar de cópias atrasadas.</summary>
+    public Rigwise.Core.Storage.BackupFrequency? BackupScheduledFrequency { get; set; }
 
     // ------------------------------------------------------------------
 
@@ -91,6 +104,9 @@ public sealed class AppSettings
 
     public static AppSettings Current => _current ??= Load();
 
+    /// <summary>A hora da última cópia como está no disco: a tarefa agendada (<c>--backup</c>) grava-a noutro processo.</summary>
+    public static DateTime? LastBackupOnDisk() => Util.JsonFile.Read<AppSettings>(FilePath).Value?.LastBackup;
+
     static AppSettings Load()
     {
         if (Util.JsonFile.Read<AppSettings>(FilePath).Value is { } s)
@@ -104,6 +120,8 @@ public sealed class AppSettings
 
     public void Save()
     {
+        // a cópia agendada (--backup) grava LastBackup noutro processo: não a apagar com a hora antiga desta cópia
+        if (LastBackupOnDisk() is DateTime disk && (LastBackup is not DateTime mine || disk > mine)) LastBackup = disk;
         try { Util.JsonFile.Write(FilePath, this, Json); }
         catch { }
     }

@@ -28,6 +28,9 @@ public sealed class ChangeVm : Observable
         ChangeKind.Driver => "🔧",
         ChangeKind.Install => "⬇",
         ChangeKind.Recording => "⏺",
+        ChangeKind.Process => "✖",
+        ChangeKind.Service => "⚙",
+        ChangeKind.Backup => "💾",
         _ => "🧹",
     };
 
