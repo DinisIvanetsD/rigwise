@@ -24,7 +24,7 @@ Step 'Traduções em falta' {
     $out
     $global:LASTEXITCODE = if ("$out" -match '^0 sem') { 0 } else { 1 }
 }
-Step 'Testes' { dotnet test (Join-Path $root 'tests\PCOptimizer.Tests') --nologo -v q }
+Step 'Testes' { dotnet test (Join-Path $root 'tests\Rigwise.Tests') --nologo -v q }
 
 if ($Disk) {
     foreach ($fs in 'NTFS', 'exFAT', 'FAT32') {

@@ -21,16 +21,16 @@ if (-not $SdkBin) {
 }
 if (-not $SdkBin) { throw 'Falta o makeappx.exe: instala o Windows SDK ou passa -SdkBin <pasta com makeappx.exe>.' }
 
-dotnet test (Join-Path $root 'tests\PCOptimizer.Tests') -c Release --nologo -v q
+dotnet test (Join-Path $root 'tests\Rigwise.Tests') -c Release --nologo -v q
 if ($LASTEXITCODE -ne 0) { throw 'Os testes falharam: não publico.' }
 
 if (Test-Path $app) { Remove-Item $app -Recurse -Force }
-dotnet publish (Join-Path $root 'src\PCOptimizer.App') -c Release -r win-x64 --self-contained true -o $app --nologo -v q
+dotnet publish (Join-Path $root 'src\Rigwise.App') -c Release -r win-x64 --self-contained true -o $app --nologo -v q
 if ($LASTEXITCODE -ne 0) { throw 'O publish falhou.' }
 Get-ChildItem $app -Recurse -Filter *.pdb | Remove-Item
 
 # a Store quer 4 números (0.12.2.0); o último fica a 0, a Store usa-o
-$version = (Get-Item (Join-Path $app 'PCOptimizer.exe')).VersionInfo.ProductVersion -replace '\+.*$', ''
+$version = (Get-Item (Join-Path $app 'Rigwise.exe')).VersionInfo.ProductVersion -replace '\+.*$', ''
 (Get-Content (Join-Path $PSScriptRoot 'msix\AppxManifest.xml') -Raw).
     Replace('{VERSION}', "$version.0").Replace('{NAME}', $Name).Replace('{PUBLISHER}', [Security.SecurityElement]::Escape($Publisher)) |
     Set-Content (Join-Path $app 'AppxManifest.xml') -Encoding utf8
@@ -38,7 +38,7 @@ $version = (Get-Item (Join-Path $app 'PCOptimizer.exe')).VersionInfo.ProductVers
 # ícones a partir do logótipo da app
 Add-Type -AssemblyName System.Drawing
 New-Item -ItemType Directory -Force (Join-Path $app 'Assets') | Out-Null
-$logo = [Drawing.Image]::FromFile((Join-Path $root 'src\PCOptimizer.App\logo.png'))
+$logo = [Drawing.Image]::FromFile((Join-Path $root 'src\Rigwise.App\logo.png'))
 try {
     foreach ($a in @{ Square44x44Logo = 44; Square150x150Logo = 150; StoreLogo = 50 }.GetEnumerator()) {
         $bmp = [Drawing.Bitmap]::new($a.Value, $a.Value)

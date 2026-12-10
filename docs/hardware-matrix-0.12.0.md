@@ -20,4 +20,4 @@ Só se marca "Verificado" o que foi visto a funcionar nessa configuração. "Sim
 
 ## Para fechar a matriz
 
-Correr o `PCOptimizer.exe`, abrir o Início e o Centro de saúde, e anotar: nome da placa, uso (%), temperatura (°C) e se bate certo com o Gestor de Tarefas ou o HWiNFO. Um valor 0, ou preso, é um bug.
+Correr o `Rigwise.exe`, abrir o Início e o Centro de saúde, e anotar: nome da placa, uso (%), temperatura (°C) e se bate certo com o Gestor de Tarefas ou o HWiNFO. Um valor 0, ou preso, é um bug.

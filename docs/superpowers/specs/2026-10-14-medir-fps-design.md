@@ -58,7 +58,7 @@ Sucesso:
 **`Core/Benchmark/FpsHistory.cs`**: guarda em `fps.json` na pasta de dados da app, como o `metrics.json`.
 - Sessões automáticas: jogo, exe, início, duração, FPS médio, 1% low, engasgos (guarda as últimas 200).
 - Testes guiados: os mesmos números mais o papel (Antes ou Depois) e a data. Um "Antes" pendente por jogo.
-- Variável de ambiente `PCOPT_FPS_FILE` para os testes, como `PCOPT_METRICS_FILE`.
+- Variável de ambiente `RIGWISE_FPS_FILE` para os testes, como `RIGWISE_METRICS_FILE`.
 
 **`Core/Benchmark/FpsVerdict.cs`**: compara Antes e Depois.
 - Ganho = (depois − antes) ÷ antes, no FPS médio e no 1% low.
@@ -85,7 +85,7 @@ Sucesso:
 - O grupo só entra no token depois de terminar sessão no Windows. A app guarda que a ativação foi feita, para
   distinguir "falta ativar" de "falta terminar sessão".
 
-**Distribuição**: `src/PCOptimizer.App/tools/PresentMon-2.6.0-x64.exe` e `tools/PresentMon-LICENSE.txt`,
+**Distribuição**: `src/Rigwise.App/tools/PresentMon-2.6.0-x64.exe` e `tools/PresentMon-LICENSE.txt`,
 copiados para a saída (Content, `CopyToOutputDirectory`). Um teste confirma o SHA-256 acima.
 
 ### 2. O que o utilizador vê
