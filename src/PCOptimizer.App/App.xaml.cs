@@ -59,6 +59,13 @@ public partial class App : Application
         Localizer.Register();
         PCOptimizer.Core.Updates.Installer.MigrateOldName();
 
+        // na versão da Microsoft Store é a Store que instala, atualiza e desinstala
+        if (Packaging.IsPackaged && (args.Contains("--uninstall") || args.Contains("--install") || args.Contains("--update")))
+        {
+            Shutdown(1);
+            return;
+        }
+
         if (args.Contains("--uninstall"))
         {
             RunUninstall();

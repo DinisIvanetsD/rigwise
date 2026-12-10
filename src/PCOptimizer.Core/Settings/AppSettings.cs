@@ -111,7 +111,10 @@ public static class AutoStart
     public static void Set(bool enabled)
     {
         using var k = Registry.CurrentUser.CreateSubKey(RunKey);
-        if (enabled) k.SetValue(Name, $"\"{Environment.ProcessPath}\" --tray");
+        // no pacote MSIX a pasta do .exe muda a cada atualização: aponta para o alias, que fica igual
+        // shortcut: chave Run em vez de StartupTask (precisa de unvirtualizedResources); passar a StartupTask se a Store recusar
+        var exe = Util.Packaging.IsPackaged ? Util.Packaging.ExecutionAlias : Environment.ProcessPath;
+        if (enabled) k.SetValue(Name, $"\"{exe}\" --tray");
         else k.DeleteValue(Name, false);
     }
 }

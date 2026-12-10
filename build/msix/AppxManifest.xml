@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Manifesto do pacote da Microsoft Store. O build\msix.ps1 troca {VERSION}, {NAME} e {PUBLISHER}. -->
+<Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:uap3="http://schemas.microsoft.com/appx/manifest/uap/windows10/3"
+  xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
+  xmlns:desktop6="http://schemas.microsoft.com/appx/manifest/desktop/windows10/6"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  IgnorableNamespaces="uap uap3 desktop desktop6 rescap">
+  <Identity Name="{NAME}" Publisher="{PUBLISHER}" Version="{VERSION}" ProcessorArchitecture="x64" />
+  <Properties>
+    <DisplayName>Rigwise</DisplayName>
+    <PublisherDisplayName>Rigwise</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+    <!-- os ajustes mudam definições do Windows (HKCU) e os dados ficam em %LOCALAPPDATA%\PCOptimizer:
+         sem isto o Windows desviava essas escritas para uma cópia privada e os ajustes não faziam nada -->
+    <desktop6:RegistryWriteVirtualization>disabled</desktop6:RegistryWriteVirtualization>
+    <desktop6:FileSystemWriteVirtualization>disabled</desktop6:FileSystemWriteVirtualization>
+  </Properties>
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.19041.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+  <Resources>
+    <Resource Language="pt-PT" />
+    <Resource Language="en-US" />
+  </Resources>
+  <Applications>
+    <Application Id="Rigwise" Executable="PCOptimizer.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements DisplayName="Rigwise" Description="Rigwise" BackgroundColor="transparent"
+        Square150x150Logo="Assets\Square150x150Logo.png" Square44x44Logo="Assets\Square44x44Logo.png" />
+      <Extensions>
+        <!-- rigwise.exe em %LOCALAPPDATA%\Microsoft\WindowsApps: caminho fixo para "Arrancar com o Windows" -->
+        <uap3:Extension Category="windows.appExecutionAlias" Executable="PCOptimizer.exe" EntryPoint="Windows.FullTrustApplication">
+          <uap3:AppExecutionAlias>
+            <desktop:ExecutionAlias Alias="rigwise.exe" />
+          </uap3:AppExecutionAlias>
+        </uap3:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+  <Capabilities>
+    <rescap:Capability Name="runFullTrust" />
+    <rescap:Capability Name="unvirtualizedResources" />
+  </Capabilities>
+</Package>
