@@ -787,8 +787,6 @@
                   <TextBlock x:Name="OptimizeStatus" Foreground="{StaticResource AccentBrush}" Margin="0,6,0,0" TextWrapping="Wrap"/>
                   <CheckBox x:Name="RestorePointCheck" Content="Ponto de restauro antes" IsChecked="True" Margin="0,10,0,0"
                             ToolTip="Cria um ponto de restauro do Windows: se algo correr mal, voltas atrás pelo Windows."/>
-                  <!-- as notas do perfil ficam só na dica do título -->
-                  <Border x:Name="ProfileNotesBox" Visibility="Collapsed"><TextBlock x:Name="ProfileNotes"/></Border>
                 </StackPanel>
               </DockPanel>
             </Border>

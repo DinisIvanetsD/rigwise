@@ -120,7 +120,17 @@ public partial class App : Application
             _showEvent = new EventWaitHandle(false, EventResetMode.AutoReset, ShowEventName);
         }
 
-        var window = new MainWindow();
+        // ecrã de abertura nativo: aparece antes de a janela principal se montar (~0,4 s) e desvanece quando ela está desenhada
+        var tray = args.Contains("--tray");
+        SplashScreen? splash = null;
+        if (!tray && !screenshots)
+        {
+            splash = new SplashScreen("splash.png");
+            splash.Show(false, true);
+        }
+        MainWindow window;
+        try { window = new MainWindow(); }
+        catch { splash?.Close(TimeSpan.Zero); throw; }
         MainWindow = window;
         if (_showEvent != null)
         {
@@ -135,7 +145,8 @@ public partial class App : Application
             }) { IsBackground = true }.Start();
         }
 
-        if (args.Contains("--tray") && !screenshots) window.StartHidden();
+        window.ContentRendered += (_, _) => splash?.Close(TimeSpan.FromMilliseconds(250));
+        if (tray && !screenshots) window.StartHidden();
         else window.Show();
     }
 

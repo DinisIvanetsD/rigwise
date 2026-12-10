@@ -83,9 +83,28 @@ public partial class MainWindow : Window
         _monitor.Alert += f => Dispatcher.BeginInvoke(() => OnAlert(f));
         _monitor.Start();
         StartDashboard();
-        StartConnectionWatcher();
 
-        SetupTray();
+        // depois de a janela aparecer (prioridade Background corre depois do primeiro desenho, e também com a janela escondida)
+        Dispatcher.BeginInvoke(() =>
+        {
+            StartConnectionWatcher();
+            SetupTray();
+        }, System.Windows.Threading.DispatcherPriority.Background);
+
+        // entrada da janela: o conteúdo sobe e aparece (~350 ms) depois do primeiro desenho; não atrasa o arranque
+        if (Array.IndexOf(Environment.GetCommandLineArgs(), "--screenshots") < 0 && Content is FrameworkElement root)
+        {
+            root.Opacity = 0;
+            ContentRendered += (_, _) =>
+            {
+                var ease = new System.Windows.Media.Animation.CubicEase { EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut };
+                var time = TimeSpan.FromMilliseconds(350);
+                var move = new System.Windows.Media.TranslateTransform();
+                root.RenderTransform = move;
+                move.BeginAnimation(System.Windows.Media.TranslateTransform.YProperty, new System.Windows.Media.Animation.DoubleAnimation(12, 0, time) { EasingFunction = ease });
+                root.BeginAnimation(UIElement.OpacityProperty, new System.Windows.Media.Animation.DoubleAnimation(0, 1, time) { EasingFunction = ease });
+            };
+        }
 
         Loaded += async (_, _) =>
         {
@@ -481,8 +500,6 @@ public partial class MainWindow : Window
         ProfileTitle.Text = $"{p.Icon}  {p.Name}";
         ProfileSummary.Text = p.Summary;
         ProfileTitle.ToolTip = string.IsNullOrEmpty(p.Notes) ? null : p.Notes;
-        ProfileNotes.Text = string.IsNullOrEmpty(p.Notes) ? "" : "💡  " + p.Notes;
-        ProfileNotesBox.Visibility = string.IsNullOrEmpty(p.Notes) ? Visibility.Collapsed : Visibility.Visible;
         TweakList.ItemsSource = p.Tweaks;
         OptimizeStatus.Text = "";
         await Task.WhenAll(p.Tweaks.Select(t => t.RefreshAsync()));
