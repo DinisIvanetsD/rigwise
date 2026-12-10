@@ -43,6 +43,14 @@ In **English** and **Portuguese**. No ads, no account, none of your data sent an
 2. Open `Rigwise.exe`. If Windows shows the blue SmartScreen warning, click **More info › Run anyway** (the app isn't code-signed yet).
 3. Go to **Settings › Install on the PC** to add it to the Start menu. It then updates itself.
 
+**Coming from PC Optimizer (0.12.x or older)?** Just update from inside the app. Version 0.13.0 moves everything to the new name on its own: the app goes to `%LOCALAPPDATA%\Programs\Rigwise`, your settings and history to `%LOCALAPPDATA%\Rigwise`, and the shortcuts and start-with-Windows entry follow.
+
+**FPS without admin:** Windows only lets PresentMon read FPS as administrator or as a member of the *Performance Log Users* group. To add yourself once, run this in an admin PowerShell, then sign out and back in:
+
+```powershell
+Add-LocalGroupMember -SID S-1-5-32-559 -Member $env:USERNAME
+```
+
 ---
 
 <details>
@@ -60,6 +68,9 @@ In **English** and **Portuguese**. No ads, no account, none of your data sent an
 - **Teste de RAM** sem reiniciar e **Histórico** de tudo o que mudou, com Desfazer.
 
 **Instalar:** descarrega o ZIP, extrai-o e abre o `Rigwise.exe`. Se aparecer o aviso azul do Windows, clica em **Mais informações › Executar mesmo assim** (a app ainda não tem assinatura digital paga). Depois, em **Definições › Instalar no PC**, fica no Menu Iniciar e atualiza-se sozinha.
+
+**Vens do PC Optimizer (0.12.x ou anterior)?** Atualiza dentro da app. A 0.13.0 muda tudo para o nome novo sozinha: a app, as definições, o histórico, os atalhos e o arranque com o Windows.
+
 
 </details>
 
