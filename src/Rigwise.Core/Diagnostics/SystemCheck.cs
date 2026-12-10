@@ -10,6 +10,11 @@ public sealed class SystemCheck : IDiagnosticCheck
 
     public string Name => "Sistema";
 
+    /// <summary>O Windows tem uma atualização à espera de reinício (Windows Update ou componentes). Só lê.</summary>
+    public static bool RebootPending() =>
+        Reg.KeyExists(@"HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired") ||
+        Reg.KeyExists(@"HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\RebootPending");
+
     public async Task<IEnumerable<Finding>> RunAsync(CancellationToken ct)
     {
         var findings = new List<Finding>();
@@ -26,8 +31,7 @@ public sealed class SystemCheck : IDiagnosticCheck
             });
         }
 
-        if (Reg.KeyExists(@"HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired") ||
-            Reg.KeyExists(@"HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\RebootPending"))
+        if (RebootPending())
         {
             findings.Add(new Finding
             {

@@ -55,12 +55,12 @@ public static class Shell
         return new ShellResult(p.ExitCode, await outTask, await errTask);
     }
 
-    public static Task<ShellResult> PowerShellAsync(string script, int timeoutMs = 120_000)
+    public static Task<ShellResult> PowerShellAsync(string script, int timeoutMs = 120_000, CancellationToken ct = default)
     {
         var full = "$ProgressPreference='SilentlyContinue';[Console]::OutputEncoding=[Text.Encoding]::UTF8;" + script;
         var encoded = Convert.ToBase64String(Encoding.Unicode.GetBytes(full));
         return RunAsync("powershell.exe",
-            $"-NoProfile -NonInteractive -ExecutionPolicy Bypass -EncodedCommand {encoded}", timeoutMs, Encoding.UTF8);
+            $"-NoProfile -NonInteractive -ExecutionPolicy Bypass -EncodedCommand {encoded}", timeoutMs, Encoding.UTF8, ct);
     }
 
     /// <summary>Coloca uma string entre aspas simples para PowerShell.</summary>

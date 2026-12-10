@@ -68,6 +68,18 @@ public partial class MainWindow
             _ => Loc.T("Tem problemas sérios"),
         };
 
+        // termómetro vertical da saúde (Início): preenche de baixo, cor e chip pela pontuação
+        var sc = _healthScore ?? 0;
+        ThermoFill.Height = new System.Windows.GridLength(sc, System.Windows.GridUnitType.Star);
+        ThermoEmpty.Height = new System.Windows.GridLength(100 - sc, System.Windows.GridUnitType.Star);
+        ThermoBar.Background = brush;
+        ThermoScore.Text = _healthScore?.ToString() ?? "—";
+        ThermoScore.Foreground = brush;
+        ThermoChipText.Text = _healthScore is null ? "—" : HomeVerdict.Text;
+        ThermoChipText.Foreground = brush;
+        var thermoLvl = _healthScore is not int ? Severity.Info : sc >= 80 ? Severity.Ok : sc >= 50 ? Severity.Warning : Severity.Critical;
+        ThermoChip.Background = Palette.Soft(thermoLvl);
+
         HomeReasons.ItemsSource = problems.Count == 0
             ? new[] { new HealthReason(Loc.T("Nenhum problema encontrado 🎉"), "", Palette.Ok) }
             : problems.Take(5).Select(f => new HealthReason(f.Title,
@@ -89,7 +101,7 @@ public partial class MainWindow
     {
         HomeChart.Children.Clear();
         var points = PcMetrics.HealthHistory.TakeLast(30).ToList();
-        HomeChartPanel.Visibility = points.Count < 2 ? Visibility.Collapsed : Visibility.Visible;
+        HomeChartPanel.Visibility = Visibility.Collapsed; // Início simples: o gráfico da saúde saiu
         HomeChartEmpty.Visibility = Visibility.Collapsed;
         HomeChartText.Text = points.Count >= 2
             ? Loc.T($"{points[0].When:dd/MM} → hoje · de {points[0].Score} para {points[^1].Score}")

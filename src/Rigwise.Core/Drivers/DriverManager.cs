@@ -66,7 +66,7 @@ public static class DriverManager
         return list.OrderBy(d => d.Kind).ThenBy(d => d.Name).ToList();
     }
 
-    static (DeviceProblemKind, string) Explain(uint code) => code switch
+    public static (DeviceProblemKind Kind, string Text) Explain(uint code) => code switch
     {
         28 => (DeviceProblemKind.Missing, Loc.T("Não tem driver instalado: o Windows não sabe usar esta peça.")),
         1 => (DeviceProblemKind.Missing, Loc.T("Não está configurado: falta o driver certo.")),

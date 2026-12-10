@@ -1,5 +1,15 @@
 ﻿# Novidades
 
+## Por sair
+- **App mais simples:** o menu passa a ter 5 entradas: Início, Jogos, Limpar e acelerar, Problemas e Mais.
+  As páginas avançadas (processos, serviços, Wi-Fi, inventário…) ficam em "Mais", numa grelha de atalhos.
+- **Otimizar com um botão:** escolhes para que usas o PC e carregas em Otimizar. A lista de ajustes fica escondida.
+- O Início mostra só os medidores, a saúde e as recomendações. O cabeçalho diz em que página estás.
+- O Diagnóstico desliza todo. "Gravar um problema" passa para "Mais".
+- O gráfico dos jogos mostra só os FPS, com escala, e ajusta-se ao tamanho da janela.
+- **Abre mais depressa:** o logótipo aparece logo (~0,2 s) e a janela entra com uma animação curta. A janela fica
+  pronta mais cedo porque o código já vem compilado (ReadyToRun) e o ícone da bandeja e o vigia da ligação arrancam depois.
+
 ## 0.13.0
 - **O nome antigo desapareceu de vez:** o executável passa a `Rigwise.exe`, a instalação vai para
   `%LOCALAPPDATA%\Programs\Rigwise` e os dados para `%LOCALAPPDATA%\Rigwise`. Quem atualiza não perde nada:

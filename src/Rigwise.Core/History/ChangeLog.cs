@@ -8,10 +8,10 @@ using Rigwise.Core.Util;
 
 namespace Rigwise.Core.History;
 
-public enum ChangeKind { Tweak, Startup, Network, Memory, Files, Uninstall, Driver, Cleanup, Install, Recording }
+public enum ChangeKind { Tweak, Startup, Network, Memory, Files, Uninstall, Driver, Cleanup, Install, Recording, Process, Service, Backup }
 
 /// <summary>Como desfazer uma alteração. None = não dá (ex.: desinstalar, esvaziar a Reciclagem).</summary>
-public enum UndoKind { None, Tweak, Startup, Dns, Qos, BadMemory, RecycleBin, RestorePoint, Nic, AppInstall, Hosts, PerfLogUsers }
+public enum UndoKind { None, Tweak, Startup, Dns, Qos, BadMemory, RecycleBin, RestorePoint, Nic, AppInstall, Hosts, PerfLogUsers, Service, ScheduledTask }
 
 public sealed class ChangeEntry
 {
@@ -146,6 +146,14 @@ public static class ChangeLog
                     ? Loc.T($"✓ {restored} item(ns) recuperado(s) da Reciclagem.") + (missing > 0 ? Loc.T($" {missing} já não estavam lá.") : "")
                     : Loc.T("Não encontrei estes ficheiros na Reciclagem (talvez já tenha sido esvaziada).");
                 if (restored == 0) return msg; // não marca como desfeito
+                break;
+
+            case UndoKind.Service:
+                msg = await Rigwise.Core.Services.ServiceManager.UndoAsync(e.Data);
+                break;
+
+            case UndoKind.ScheduledTask:
+                msg = await Rigwise.Core.Storage.BackupSchedule.UndoAsync(e.Data);
                 break;
 
             case UndoKind.RestorePoint:

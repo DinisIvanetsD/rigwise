@@ -33,7 +33,7 @@ public static class DiagnosticsEngine
         {
             var check = checks[i];
             fraction?.Report((double)i / checks.Count);
-            progress?.Report($"A verificar: {check.Name}…");
+            progress?.Report(Loc.T($"A verificar: {check.Name}…"));
             try
             {
                 all.AddRange(await Task.Run(() => check.RunAsync(ct), ct));

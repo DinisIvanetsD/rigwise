@@ -383,6 +383,104 @@ switch (cmd)
         break;
     }
 
+    case "security":
+    {
+        var rep = await Rigwise.Core.Security.SecurityCenter.ReadAsync();
+        Console.WriteLine($"Segurança: {(rep.Score is int s ? s + "/100" : "—")}");
+        foreach (var it in rep.Items)
+            Console.WriteLine($"  [{it.State,-12}] {it.Name}: {it.Detail}{(it.Advice is { } a ? "  → " + a : "")}");
+        break;
+    }
+
+    case "analytics":
+    {
+        // analytics [Day|Week|Month] [--csv]: lê o registo de desempenho a longo prazo (só lê)
+        var range = Enum.TryParse<Rigwise.Core.Monitoring.MetricRange>(args.ElementAtOrDefault(1), true, out var r) ? r : Rigwise.Core.Monitoring.MetricRange.Day;
+        var samples = Rigwise.Core.Monitoring.MetricsLog.Load(range, DateTime.Now);
+        if (args.Contains("--csv")) { Console.Write(Rigwise.Core.Monitoring.MetricsLog.ToCsv(samples)); break; }
+        var sum = Rigwise.Core.Monitoring.MetricsLog.Summarize(samples, range, DateTime.Now);
+        Console.WriteLine($"{range}: {sum.Samples} amostras em {Rigwise.Core.Monitoring.MetricsLog.Folder}");
+        Console.WriteLine($"  CPU média {sum.Cpu.Avg:N0}% pico {sum.Cpu.Max:N0}% | RAM média {sum.Ram.Avg:N0}% | GPU média {sum.Gpu.Avg:N0}% | GPU máx {sum.GpuTemp.Max:N0} °C");
+        break;
+    }
+
+    case "processes":
+    {
+        // processes [filtro]: lista por PID (só lê; não termina nada)
+        var rows = await Rigwise.Core.Monitoring.ProcessManager.SnapshotAsync(TimeSpan.FromSeconds(1));
+        foreach (var p in Rigwise.Core.Monitoring.ProcessManager.Query(rows, args.ElementAtOrDefault(1), Rigwise.Core.Monitoring.ProcessSort.Cpu).Take(40))
+            Console.WriteLine($"  {p.Pid,6}  {p.CpuPercent,5:N1}%  {p.MemoryMb,7:N0} MB  {(p.CanEnd ? " " : "S")} {p.Name,-28} {p.Path}");
+        break;
+    }
+
+    case "wu":
+    {
+        // Windows Update (só lê; nunca instala nem reinicia)
+        var st = await WindowsUpdateCenter.ReadAsync();
+        Console.WriteLine($"Última procura: {st.LastSearch:g} | última instalação: {st.LastInstall:g} | reinício pendente: {st.RebootPending} | pausa até: {st.PausedUntil:g}");
+        foreach (var f in st.Advice) Print(f);
+        foreach (var h in st.History.Take(15)) Console.WriteLine($"  {h.When:yyyy-MM-dd}  {h.Result,-12} {h.Title}");
+        break;
+    }
+
+    case "peripherals":
+    {
+        foreach (var p in await Rigwise.Core.Hardware.Peripherals.ListAsync())
+            Console.WriteLine($"  [{p.Kind,-10}] {p.Name}{(p.Count > 1 ? $" ×{p.Count}" : "")}  {p.Manufacturer}  driver {p.DriverVersion ?? "—"}{(p.Problem is { } pr ? "  ERRO: " + pr : "")}");
+        break;
+    }
+
+    case "wifi":
+    {
+        var w = await WifiAnalyzer.ReadAsync();
+        Console.WriteLine($"Estado: {w.State} | ligado a: {w.Current?.Ssid ?? "—"} {w.Current?.SignalPercent}% canal {w.Current?.Channel} | melhor canal 2,4 GHz: {w.BestChannel24}");
+        foreach (var a in w.Nearby.OrderByDescending(a => a.SignalPercent)) Console.WriteLine($"  {a.SignalPercent,3}%  ch {a.Channel,3}  {a.BandGHz} GHz  {a.Ssid}");
+        foreach (var f in w.Advice) Print(f);
+        break;
+    }
+
+    case "services":
+    {
+        // services [filtro]: lista (só lê)
+        var all = await Rigwise.Core.Services.ServiceManager.ListAsync();
+        foreach (var sv in Rigwise.Core.Services.ServiceManager.Query(all, args.ElementAtOrDefault(1), false, false))
+            Console.WriteLine($"  [{(sv.Running ? "ON " : "off")}] {sv.StartMode,-9} {sv.Risk,-9} {sv.Name,-28} {sv.DisplayName}");
+        break;
+    }
+
+    case "inventory":
+    {
+        // inventory [nome] [--save]: recolhe o inventário (sem dados sensíveis); com --save grava HTML+JSON em Documentos\Rigwise
+        var inv = await Rigwise.Core.Reports.Inventory.CollectAsync(args.ElementAtOrDefault(1) is { } n && !n.StartsWith("--") ? n : null, "cli", null);
+        if (args.Contains("--save")) { var (h, j) = Rigwise.Core.Reports.Inventory.Save(inv); Console.WriteLine(h); Console.WriteLine(j); }
+        else Console.WriteLine(Rigwise.Core.Reports.Inventory.ToJson(inv));
+        break;
+    }
+
+    case "pcs":
+    {
+        // pcs [ficheiro.json]: importa (se dado) e lista os PCs do Multi-PC (só ficheiros; sem controlo remoto)
+        if (args.ElementAtOrDefault(1) is { } file) Console.WriteLine(Rigwise.Core.Reports.MultiPc.Import(file).Outcome);
+        foreach (var e in Rigwise.Core.Reports.MultiPc.Compare(Rigwise.Core.Reports.MultiPc.LoadAll(), DateTime.Now))
+            Console.WriteLine($"  {e.Inv.Label,-20} {e.Inv.Cpu} | {e.Inv.Gpu} | {e.Inv.RamGb} GB | {string.Join("; ", e.Flags)}");
+        break;
+    }
+
+    case "notifications":
+    {
+        // notifications: os últimos avisos e o que o centro decidiu (mostrado, silenciado, durante um jogo…)
+        foreach (var n in Rigwise.Core.Maintenance.NotificationCenter.Load().Take(20))
+            Console.WriteLine($"  {n.When:yyyy-MM-dd HH:mm}  [{n.Category}] {n.Title} — {Rigwise.Core.Maintenance.NotificationCenter.DecisionText(n.Decision)}");
+        break;
+    }
+
+    case "restore":
+    {
+        foreach (var rp in await Rigwise.Core.Security.RestorePoints.ListAsync())
+            Console.WriteLine($"  #{rp.Sequence}  {rp.When:yyyy-MM-dd HH:mm}  {rp.Description}");
+        break;
+    }
+
     case "maintenance":
     {
         // corre a manutenção automática toda (só lê); usa definições à parte para não "gastar" os avisos da app

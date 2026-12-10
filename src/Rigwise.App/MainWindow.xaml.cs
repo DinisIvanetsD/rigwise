@@ -83,9 +83,28 @@ public partial class MainWindow : Window
         _monitor.Alert += f => Dispatcher.BeginInvoke(() => OnAlert(f));
         _monitor.Start();
         StartDashboard();
-        StartConnectionWatcher();
 
-        SetupTray();
+        // depois de a janela aparecer (prioridade Background corre depois do primeiro desenho, e também com a janela escondida)
+        Dispatcher.BeginInvoke(() =>
+        {
+            StartConnectionWatcher();
+            SetupTray();
+        }, System.Windows.Threading.DispatcherPriority.Background);
+
+        // entrada da janela: o conteúdo sobe e aparece (~350 ms) depois do primeiro desenho; não atrasa o arranque
+        if (Array.IndexOf(Environment.GetCommandLineArgs(), "--screenshots") < 0 && Content is FrameworkElement root)
+        {
+            root.Opacity = 0;
+            ContentRendered += (_, _) =>
+            {
+                var ease = new System.Windows.Media.Animation.CubicEase { EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut };
+                var time = TimeSpan.FromMilliseconds(350);
+                var move = new System.Windows.Media.TranslateTransform();
+                root.RenderTransform = move;
+                move.BeginAnimation(System.Windows.Media.TranslateTransform.YProperty, new System.Windows.Media.Animation.DoubleAnimation(12, 0, time) { EasingFunction = ease });
+                root.BeginAnimation(UIElement.OpacityProperty, new System.Windows.Media.Animation.DoubleAnimation(0, 1, time) { EasingFunction = ease });
+            };
+        }
 
         Loaded += async (_, _) =>
         {
@@ -479,9 +498,8 @@ public partial class MainWindow : Window
         if (ProfileList.SelectedItem is not ProfileVm p) return;
         _currentProfile = p;
         ProfileTitle.Text = $"{p.Icon}  {p.Name}";
-        ProfileSummary.Text = p.Summary + "  " + Loc.T($"{p.Tweaks.Count} ajustes, cada um explicado em baixo. Marca os que queres e carrega em Aplicar.");
-        ProfileNotes.Text = string.IsNullOrEmpty(p.Notes) ? "" : "💡  " + p.Notes;
-        ProfileNotesBox.Visibility = string.IsNullOrEmpty(p.Notes) ? Visibility.Collapsed : Visibility.Visible;
+        ProfileSummary.Text = p.Summary;
+        ProfileTitle.ToolTip = string.IsNullOrEmpty(p.Notes) ? null : p.Notes;
         TweakList.ItemsSource = p.Tweaks;
         OptimizeStatus.Text = "";
         await Task.WhenAll(p.Tweaks.Select(t => t.RefreshAsync()));
@@ -786,6 +804,15 @@ public partial class MainWindow : Window
         // o evento também sobe de ComboBoxes/ListBoxes dentro das abas
         if (e.Source != Tabs) return;
         AnimatePageIn();
+        // cabeçalho: o nome da página e uma linha a dizer para que serve (no Início, o estado do PC)
+        if (Tabs.SelectedItem is TabItem page)
+        {
+            var home = page == HomeTab;
+            WelcomeText.Text = page.Header as string ?? "";
+            PageSubtitle.Text = page.Tag as string ?? "";
+            PageSubtitle.Visibility = home ? Visibility.Collapsed : Visibility.Visible;
+            HomeStatusRow.Visibility = home ? Visibility.Visible : Visibility.Collapsed;
+        }
         if (Tabs.SelectedItem == RamTab && _ramCts is null) RefreshRamAmount();
         if (Tabs.SelectedItem == StorageTab) _ = EnsureStorageLoadedAsync();
         if (Tabs.SelectedItem == DriversTab) _ = EnsureDriversLoadedAsync();
@@ -796,9 +823,18 @@ public partial class MainWindow : Window
         if (Tabs.SelectedItem == NetworkTab) _ = EnsureNetworkTabLoadedAsync();
         if (Tabs.SelectedItem == FpsTab) { RefreshFpsCard(); if (ReplayList.ItemsSource is null) LoadReplays(); }
         if (Tabs.SelectedItem == AppsTab) _ = EnsureAppsTabLoadedAsync();
-        if (Tabs.SelectedItem == DiagTab && RecHistory.ItemsSource is null) LoadRecordings();
+        if (Tabs.SelectedItem == RecorderTab && RecHistory.ItemsSource is null) LoadRecordings();
         if (Tabs.SelectedItem == ComponentsTab) _ = EnsureComponentsLoadedAsync();
         if (Tabs.SelectedItem == HealthTab && !_healthLoaded) _ = LoadHealthCenterAsync();
+        if (Tabs.SelectedItem == SecurityTab && !_securityLoaded) _ = LoadSecurityAsync();
+        if (Tabs.SelectedItem == AnalyticsTab) _ = LoadAnalyticsAsync();
+        if (Tabs.SelectedItem == UpdatesTab && !_wuLoaded) _ = LoadWindowsUpdateAsync();
+        if (Tabs.SelectedItem == PeripheralsTab && !_periphLoaded) _ = LoadPeripheralsAsync();
+        if (Tabs.SelectedItem == WifiTab && !_wifiLoaded) _ = LoadWifiAsync();
+        if (Tabs.SelectedItem == ServicesTab && !_servicesLoaded) _ = LoadServicesAsync();
+        if (Tabs.SelectedItem == InventoryTab && !_pcsLoaded) LoadPcs();
+        if (Tabs.SelectedItem == NotificationsTab) LoadNotifications();
+        UpdateProcessTimer();
 
         // manter o menu sincronizado quando a página muda por código (ex.: "Ver programas de arranque")
         SyncNav();

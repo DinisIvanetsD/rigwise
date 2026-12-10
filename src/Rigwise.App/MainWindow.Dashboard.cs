@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -30,6 +30,24 @@ public sealed class HwCardVm : Observable
     public string Detail { get => _detail; set => Set(ref _detail, value); }
     public double Percent { get => _percent; set => Set(ref _percent, value); }
     public string Status { get => _status; private set => Set(ref _status, value); }
+
+    // O mostrador meia-lua do Início (TickGauge): a fração acesa, o número grande, a unidade e o rótulo.
+    // Para CPU/GPU é a temperatura; para RAM/disco é a utilização. Independente de Percent (que guarda a carga).
+    double _gaugeValue;
+    string _gaugeText = "—", _gaugeUnit = "", _gaugeLabel = "";
+    public double GaugeValue { get => _gaugeValue; private set => Set(ref _gaugeValue, value); }
+    public string GaugeText { get => _gaugeText; private set => Set(ref _gaugeText, value); }
+    public string GaugeUnit { get => _gaugeUnit; private set => Set(ref _gaugeUnit, value); }
+    public string GaugeLabel { get => _gaugeLabel; private set => Set(ref _gaugeLabel, value); }
+
+    /// <summary>Define o mostrador: fração acesa (0–100), número, unidade e rótulo.</summary>
+    public void SetGauge(double fill, string text, string unit, string label)
+    {
+        GaugeValue = Math.Clamp(fill, 0, 100);
+        GaugeText = text;
+        GaugeUnit = unit;
+        GaugeLabel = label;
+    }
 
     public Severity Level
     {
@@ -112,14 +130,12 @@ public partial class MainWindow
 
     async void StartDashboard()
     {
-        // o nome da conta do Windows muitas vezes não é o nome da pessoa (ex.: "joao_ab12"): não se usa
-        WelcomeText.Text = Loc.T("Bem-vindo de volta");
         CpuCard.Content = _cpuCard;
         GpuCard.Content = _gpuCard;
         RamCard.Content = _ramCard;
         DiskCard.Content = _diskCard;
         // o TabItem é só o cabeçalho (escondido): a largura da página é a do TabControl
-        Tabs.SizeChanged += (_, _) => HwGrid.Columns = Tabs.ActualWidth < 1000 ? 2 : 4;
+        HwGrid.Columns = 2; // 2×2 de mostradores grandes (estilo IQON), em vez de 4 estreitos
         ChangeLog.Changed += () => Dispatcher.BeginInvoke(() =>
         {
             _activityDirty = true;
@@ -168,6 +184,7 @@ public partial class MainWindow
             _ramCard.Reading(mem.LoadPercent, $"{mem.LoadPercent}%");
             _ramCard.Detail = Loc.T($"{mem.UsedGb:N1} de {mem.TotalGb:N1} GB em uso");
             _ramCard.Level = Dashboard.RamLoad(mem.LoadPercent);
+            _ramCard.SetGauge(mem.LoadPercent, $"{mem.LoadPercent}", "%", Loc.T("Utilização"));
             RefreshDisk();
 
             try
@@ -202,6 +219,9 @@ public partial class MainWindow
                 : Loc.T("temp.: indisponível"));
         _cpuCard.Detail = string.Join(" · ", parts);
         _cpuCard.Level = cpu.ThermalThrottling ? Severity.Critical : Dashboard.CpuTemp(cpu.TempC);
+        // o mostrador mostra a temperatura; a meia-lua enche-se com os °C (0–100). Sem sensor fica "—".
+        if (cpu.TempC is int ct) _cpuCard.SetGauge(ct, $"{ct}", "°C", Loc.T("Temperatura"));
+        else _cpuCard.SetGauge(0, "—", "°C", Loc.T("Temperatura"));
     }
 
     /// <summary>
@@ -223,6 +243,8 @@ public partial class MainWindow
             if (g.FanPercent is int f) gp.Add(Loc.T($"ventoinha {f}%"));
             _gpuCard.Detail = string.Join(" · ", gp);
             _gpuCard.Level = Dashboard.GpuTemp(g.TempC);
+            if (g.TempC is int gtg) _gpuCard.SetGauge(gtg, $"{gtg}", "°C", Loc.T("Temperatura"));
+            else _gpuCard.SetGauge(0, "—", "°C", Loc.T("Temperatura"));
         }
         else if (s.AnyFailed)
         {
@@ -252,6 +274,7 @@ public partial class MainWindow
             _diskCard.Percent = 100 - freePct;
             _diskCard.Detail = Loc.T($"{SystemInfo.FormatBytes(free)} livres de {SystemInfo.FormatBytes(d.TotalSize)}");
             _diskCard.Level = Dashboard.SystemDiskFree(freePct, free / 1073741824.0);
+            _diskCard.SetGauge(100 - freePct, $"{100 - freePct:N0}", "%", Loc.T("Utilização"));
         }
         catch (Exception ex) { App.Log(ex); }
     }

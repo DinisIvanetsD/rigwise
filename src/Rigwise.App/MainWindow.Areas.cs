@@ -1,10 +1,10 @@
-using System.Windows;
+﻿using System.Windows;
 using System.Windows.Controls;
 
 namespace Rigwise.App;
 
 /// <summary>
-/// O menu lateral tem 11 áreas; cada área junta as abas de um assunto e mostra-as como separadores ao lado do menu.
+/// O menu lateral tem 5 áreas; cada área junta as abas de um assunto e mostra-as como separadores ao lado do menu.
 /// As abas continuam a ser as mesmas: só muda a forma de lá chegar.
 /// </summary>
 public partial class MainWindow
@@ -12,16 +12,13 @@ public partial class MainWindow
     public static readonly (string Key, string[] Tabs)[] Areas =
     {
         ("home", new[] { "HomeTab" }),
-        ("pc", new[] { "ComponentsTab", "MonitorTab" }),
-        ("games", new[] { "FpsTab" }),
-        ("analyze", new[] { "DiagTab" }),
-        ("optimize", new[] { "OptimizeTab", "StartupTab", "AppsTab" }),
-        ("health", new[] { "HealthTab", "RamTab" }),
-        ("storage", new[] { "StorageTab" }),
-        ("network", new[] { "NetworkTab" }),
-        ("drivers", new[] { "DriversTab" }),
-        ("history", new[] { "HistoryTab" }),
-        ("settings", new[] { "SettingsTab" }),
+        ("games", new[] { "FpsTab", "NetworkTab" }),
+        ("optimize", new[] { "OptimizeTab", "StorageTab", "StartupTab" }),
+        ("problems", new[] { "DiagTab", "HealthTab", "DriversTab", "RamTab" }),
+        // "Mais" abre uma grelha de atalhos; as páginas daqui não têm separadores, só "← Mais"
+        ("more", new[] { "MoreTab", "ComponentsTab", "MonitorTab", "ProcessesTab", "AnalyticsTab", "RecorderTab", "AppsTab",
+            "ServicesTab", "SecurityTab", "UpdatesTab", "WifiTab", "PeripheralsTab", "InventoryTab", "HistoryTab",
+            "NotificationsTab", "SettingsTab" }),
     };
 
     /// <summary>A área de uma aba.</summary>
@@ -36,11 +33,16 @@ public partial class MainWindow
         var current = (Tabs.SelectedItem as TabItem)?.Name;
         if (AreaOf(current) == area) return; // já está nesta área (a sincronização chamou isto)
         var tabs = Areas.First(a => a.Key == area).Tabs;
-        var target = _lastTabInArea.TryGetValue(area, out var last) ? last : tabs[0];
+        var target = area != "more" && _lastTabInArea.TryGetValue(area, out var last) ? last : tabs[0];
         if (FindName(target) is TabItem tab) Tabs.SelectedItem = tab;
     }
 
     void Settings_Click(object sender, RoutedEventArgs e) => Tabs.SelectedItem = SettingsTab;
+
+    void MoreTile_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { Tag: string name } && FindName(name) is TabItem tab) Tabs.SelectedItem = tab;
+    }
 
     /// <summary>Marca a área da aba aberta e mostra os separadores dessa área. Chamado a cada mudança de aba.</summary>
     void SyncNav()
@@ -56,13 +58,15 @@ public partial class MainWindow
 
         SubNavPanel.Children.Clear();
         var tabs = Areas.FirstOrDefault(a => a.Key == area).Tabs;
+        // em "Mais" seriam separadores demais: só um botão para voltar à grelha
+        if (area == "more") tabs = name == "MoreTab" ? null : new[] { "MoreTab", name! };
         if (tabs is not { Length: > 1 }) return;
         foreach (var t in tabs)
         {
             if (FindName(t) is not TabItem tab) continue;
             var chip = new RadioButton
             {
-                Content = tab.Header, // já traduzido pelo Localizer
+                Content = t == "MoreTab" && area == "more" ? "← " + tab.Header : tab.Header, // já traduzido pelo Localizer
                 Tag = t,
                 GroupName = "subnav",
                 IsChecked = t == name,
