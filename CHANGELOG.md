@@ -1,6 +1,6 @@
 ﻿# Novidades
 
-## Próxima versão
+## 0.13.0
 - **O nome antigo desapareceu de vez:** o executável passa a `Rigwise.exe`, a instalação vai para
   `%LOCALAPPDATA%\Programs\Rigwise` e os dados para `%LOCALAPPDATA%\Rigwise`. Quem atualiza não perde nada:
   a app muda a pasta, os atalhos, o arranque com o Windows e a entrada em "Aplicações instaladas" sozinha,
