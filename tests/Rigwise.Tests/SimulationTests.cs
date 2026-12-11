@@ -7,6 +7,10 @@ using Xunit;
 
 namespace Rigwise.Tests;
 
+// liga o modo simulação (global): sem correr sozinho, faz falhar outros testes ao mesmo tempo (ex.: o instalador)
+[CollectionDefinition("history", DisableParallelization = true)]
+public class HistoryCollection { }
+
 /// <summary>Em modo simulação nada pode mudar no PC — nem um ficheiro.</summary>
 [Collection("history")]
 public class SimulationTests : IDisposable
