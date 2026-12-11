@@ -1,6 +1,6 @@
 ﻿# Novidades
 
-## Por sair
+## 0.14.0
 - **App mais simples:** o menu passa a ter 5 entradas: Início, Jogos, Limpar e acelerar, Problemas e Mais.
   As páginas avançadas (processos, serviços, Wi-Fi, inventário…) ficam em "Mais", numa grelha de atalhos.
 - **Otimizar com um botão:** escolhes para que usas o PC e carregas em Otimizar. A lista de ajustes fica escondida.
