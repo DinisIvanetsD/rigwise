@@ -158,12 +158,14 @@ public static class Updater
         var script = Path.Combine(root, "aplicar.cmd");
         File.WriteAllText(script, $"""
             @echo off
+            chcp 65001 >nul
+            rem ^ o script é UTF-8: sem isto, pastas com acentos (C:\Users\João) não são encontradas
             rem espera que a app feche
             :wait
             tasklist /fi "PID eq {pid}" | find "{pid}" >nul && (timeout /t 1 /nobreak >nul & goto wait)
             robocopy "{newDir}" "{target}" /E /R:3 /W:1 /NFL /NDL /NJH /NJS >nul
             {(restart ? $"start \"\" \"{Path.Combine(target, "Rigwise.exe")}\" --updated" : "")}
-            """);
+            """.ReplaceLineEndings("\r\n")); // o cmd com chcp 65001 precisa de CRLF
         return script;
     }
 

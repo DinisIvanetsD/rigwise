@@ -239,11 +239,13 @@ public static class Installer
         var script = Path.Combine(Path.GetTempPath(), $"Rigwise-delete-{Environment.ProcessId}.cmd");
         File.WriteAllText(script, $"""
             @echo off
+            chcp 65001 >nul
+            rem ^ o script é UTF-8: sem isto, pastas com acentos (C:\Users\João) não são encontradas
             :wait
             tasklist /fi "PID eq {Environment.ProcessId}" | find "{Environment.ProcessId}" >nul && (timeout /t 1 /nobreak >nul & goto wait)
             {string.Join("\r\n", folders.Select(f => $"rmdir /s /q \"{f}\""))}
             del "%~f0"
-            """);
+            """.ReplaceLineEndings("\r\n")); // o cmd com chcp 65001 precisa de CRLF
         Process.Start(new ProcessStartInfo("cmd.exe", $"/c \"{script}\"") { CreateNoWindow = true, UseShellExecute = false });
     }
 }

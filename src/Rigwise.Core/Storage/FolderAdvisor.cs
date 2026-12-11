@@ -324,12 +324,13 @@ public sealed class FolderAdvisor
     internal static bool SendToRecycleBin(string path)
     {
         const uint foDelete = 3;
-        const ushort allowUndo = 0x40, noConfirmation = 0x10, noErrorUi = 0x400, silent = 0x4;
+        const ushort allowUndo = 0x40, noConfirmation = 0x10, noErrorUi = 0x400, silent = 0x4, wantNukeWarning = 0x4000;
         var op = new SHFILEOPSTRUCT
         {
             wFunc = foDelete,
             pFrom = path + "\0", // a API exige dois zeros no fim; o marshaller junta o segundo
-            fFlags = allowUndo | noConfirmation | noErrorUi | silent,
+            // sem wantNukeWarning, o noConfirmation faz o Windows apagar DE VEZ o que não cabe na Reciclagem (ou numa pen USB, que não a tem)
+            fFlags = allowUndo | noConfirmation | noErrorUi | silent | wantNukeWarning,
         };
         return SHFileOperation(ref op) == 0 && !op.fAnyOperationsAborted;
     }

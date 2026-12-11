@@ -47,7 +47,7 @@ public class InstallUpdateTests : IDisposable
     public void Atualizacao_substitui_os_ficheiros_depois_de_a_app_fechar()
     {
         // a "app instalada", versão antiga
-        var target = Path.Combine(_root, "app");
+        var target = Path.Combine(_root, "app-João"); // acentos: nomes de utilizador como "João" (o cmd lê o script noutra página de código)
         Directory.CreateDirectory(target);
         File.WriteAllText(Path.Combine(target, "Rigwise.exe"), "antiga");
         File.WriteAllText(Path.Combine(target, "settings-locais.txt"), "fica");
@@ -64,7 +64,7 @@ public class InstallUpdateTests : IDisposable
         using var p = Process.Start(new ProcessStartInfo("cmd.exe", "/c exit") { CreateNoWindow = true, UseShellExecute = false })!;
         p.WaitForExit();
 
-        var script = Updater.PrepareFromZip(zip, Path.Combine(_root, "work"), target, p.Id, restart: false);
+        var script = Updater.PrepareFromZip(zip, Path.Combine(_root, "atualização"), target, p.Id, restart: false);
         using (var run = Process.Start(new ProcessStartInfo("cmd.exe", $"/c \"{script}\"") { CreateNoWindow = true, UseShellExecute = false })!)
             Assert.True(run.WaitForExit(60_000));
 
