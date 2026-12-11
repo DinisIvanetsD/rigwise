@@ -146,6 +146,10 @@ public partial class App : Application
         }
 
         window.ContentRendered += (_, _) => splash?.Close(TimeSpan.FromMilliseconds(250));
+        if (args.Contains("--update-failed")) // o script de atualização não conseguiu copiar tudo
+            window.ContentRendered += (_, _) => MessageBox.Show(window,
+                Loc.T("A atualização não terminou: alguns ficheiros estavam em uso (antivírus, ou outra janela da app).\n\nTenta outra vez em Mais → Definições → Atualizações da app."),
+                Loc.T("Atualizar Rigwise"), MessageBoxButton.OK, MessageBoxImage.Warning);
         if (tray && !screenshots) window.StartHidden();
         else window.Show();
     }

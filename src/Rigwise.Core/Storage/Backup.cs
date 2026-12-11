@@ -35,9 +35,10 @@ public static class Backup
         int copied = 0, same = 0, failed = 0;
         long bytes = 0;
         var opts = new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true, AttributesToSkip = FileAttributes.ReparsePoint | FileAttributes.Offline };
+        var used = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var src in folders)
         {
-            var target = Path.Combine(dest, new DirectoryInfo(src).Name);
+            var target = Path.Combine(dest, TargetName(src, used));
             foreach (var file in new DirectoryInfo(src).EnumerateFiles("*", opts))
             {
                 ct.ThrowIfCancellationRequested();
@@ -59,5 +60,17 @@ public static class Backup
         }
         ChangeLog.Record(ChangeKind.Files, Loc.T("Cópia de segurança feita"), Loc.T($"{copied} ficheiros novos ou alterados ({SystemInfo.FormatBytes(bytes)}) para {destination}"));
         return new BackupResult(copied, same, failed, bytes);
+    }
+
+    /// <summary>Nome da pasta no destino. Duas origens com o mesmo nome (D:\Fotos e E:\Fotos) não se podem misturar:
+    /// a segunda leva o nome da pasta-mãe ("Fotos (E)"), ou um número.</summary>
+    static string TargetName(string src, HashSet<string> used)
+    {
+        var name = new DirectoryInfo(src).Name.TrimEnd(':', '\\');
+        var parent = Path.GetFileName(Path.GetDirectoryName(src)?.TrimEnd('\\') ?? "");
+        if (string.IsNullOrEmpty(parent)) parent = Path.GetPathRoot(src)?.TrimEnd(':', '\\') ?? "";
+        foreach (var candidate in new[] { name, $"{name} ({parent})" }.Concat(Enumerable.Range(2, 98).Select(n => $"{name} ({n})")))
+            if (used.Add(candidate)) return candidate;
+        return name + " " + Guid.NewGuid().ToString("N")[..6];
     }
 }

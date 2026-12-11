@@ -5,6 +5,8 @@
 - **Logo novo:** quadrado azul-escuro com seta circular e raio azul, em vetor; versão simplificada para os ícones pequenos.
 - **Corrigido: atualizar falhava em PCs com acentos no nome de utilizador** (ex.: C:\Users\João): a app voltava a abrir a versão antiga. O mesmo na desinstalação.
 - **Corrigido: "Enviar para a Reciclagem" podia apagar de vez** o que não cabe na Reciclagem (ou numa pen USB). Agora o Windows avisa antes.
+- **Corrigido: atualização a meio sem aviso.** Se algum ficheiro estiver em uso, a app reabre e diz que a atualização não terminou.
+- **Corrigido: cópia de segurança de duas pastas com o mesmo nome** (D:\Fotos e E:\Fotos) misturava-as; agora a segunda vai para "Fotos (E)".
 - **Janela de atualização nova:** no tema da app, com o logo, as versões (atual → nova) e as novidades em texto limpo. Botões claros: Atualizar agora, Mais tarde e Saltar esta versão.
 
 ## 0.14.0
