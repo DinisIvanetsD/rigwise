@@ -74,6 +74,30 @@ public class InstallUpdateTests : IDisposable
     }
 
     [Fact]
+    public void Atualizacao_avisa_quando_um_ficheiro_nao_foi_copiado()
+    {
+        var target = Path.Combine(_root, "app-presa");
+        Directory.CreateDirectory(target);
+        File.WriteAllText(Path.Combine(target, "Rigwise.exe"), "antiga");
+        var src = Path.Combine(_root, "zipsrc2");
+        Directory.CreateDirectory(src);
+        File.WriteAllText(Path.Combine(src, "Rigwise.exe"), "nova");
+        var zip = Path.Combine(_root, "presa.zip");
+        ZipFile.CreateFromDirectory(src, zip);
+        using var p = Process.Start(new ProcessStartInfo("cmd.exe", "/c exit") { CreateNoWindow = true, UseShellExecute = false })!;
+        p.WaitForExit();
+
+        var script = Updater.PrepareFromZip(zip, Path.Combine(_root, "work2"), target, p.Id, restart: false);
+        // o antivírus (ou outro programa) tem o ficheiro aberto: o robocopy não o consegue substituir
+        using (new FileStream(Path.Combine(target, "Rigwise.exe"), FileMode.Open, FileAccess.Read, FileShare.None))
+        using (var run = Process.Start(new ProcessStartInfo("cmd.exe", $"/c \"{script}\"") { CreateNoWindow = true, UseShellExecute = false })!)
+        {
+            Assert.True(run.WaitForExit(60_000));
+            Assert.Equal(1, run.ExitCode);
+        }
+    }
+
+    [Fact]
     public void ZIP_local_le_a_versao_da_app_que_vem_dentro()
     {
         // um executável verdadeiro com versão (o próprio cmd.exe, renomeado) faz de app nova

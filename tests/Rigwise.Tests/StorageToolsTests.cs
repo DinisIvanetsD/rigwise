@@ -171,6 +171,20 @@ public class StorageToolsTests : IDisposable
     }
 
     [Fact]
+    public void Duas_pastas_com_o_mesmo_nome_nao_se_misturam()
+    {
+        Write(@"d\Fotos\praia.jpg", Bytes(100, 1));
+        Write(@"e\Fotos\praia.jpg", Bytes(200, 2));
+        var dst = Path.Combine(_dir, "destino");
+
+        var r = Backup.Run([Path.Combine(_dir, "d", "Fotos"), Path.Combine(_dir, "e", "Fotos")], dst);
+
+        Assert.Equal(2, r.Copied);
+        Assert.Equal(100, new FileInfo(Path.Combine(dst, "Fotos", "praia.jpg")).Length);
+        Assert.Equal(200, new FileInfo(Path.Combine(dst, "Fotos (e)", "praia.jpg")).Length);
+    }
+
+    [Fact]
     public void Destino_dentro_da_origem_e_recusado()
     {
         var src = Path.Combine(_dir, "origem");

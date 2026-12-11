@@ -156,6 +156,7 @@ public static class Updater
 
         var target = targetDir.TrimEnd('\\');
         var script = Path.Combine(root, "aplicar.cmd");
+        var appExe = Path.Combine(target, "Rigwise.exe");
         File.WriteAllText(script, $"""
             @echo off
             chcp 65001 >nul
@@ -164,7 +165,9 @@ public static class Updater
             :wait
             tasklist /fi "PID eq {pid}" | find "{pid}" >nul && (timeout /t 1 /nobreak >nul & goto wait)
             robocopy "{newDir}" "{target}" /E /R:3 /W:1 /NFL /NDL /NJH /NJS >nul
-            {(restart ? $"start \"\" \"{Path.Combine(target, "Rigwise.exe")}\" --updated" : "")}
+            rem robocopy: 8 ou mais = há ficheiros que não foram copiados (em uso, sem permissão)
+            if errorlevel 8 ({(restart ? $"start \"\" \"{appExe}\" --update-failed & " : "")}exit /b 1)
+            {(restart ? $"start \"\" \"{appExe}\" --updated" : "")}
             """.ReplaceLineEndings("\r\n")); // o cmd com chcp 65001 precisa de CRLF
         return script;
     }
