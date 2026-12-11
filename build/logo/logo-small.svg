@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1A2945"/><stop offset="1" stop-color="#0B1322"/></linearGradient>
+  <linearGradient id="ring" gradientUnits="userSpaceOnUse" x1="820" y1="180" x2="220" y2="860"><stop offset="0" stop-color="#4FD6FF"/><stop offset="0.55" stop-color="#2878FF"/><stop offset="1" stop-color="#1F5BE6"/></linearGradient>
+  <linearGradient id="bolt" x1="0.6" y1="0" x2="0.3" y2="1"><stop offset="0" stop-color="#8BEBFF"/><stop offset="0.5" stop-color="#3C9BFF"/><stop offset="1" stop-color="#2068F0"/></linearGradient>
+  <linearGradient id="boltsm" x1="0.6" y1="0" x2="0.3" y2="1"><stop offset="0" stop-color="#C8F6FF"/><stop offset="1" stop-color="#5AB4FF"/></linearGradient>
+  <linearGradient id="seam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD27A"/><stop offset="1" stop-color="#FF8A3D"/></linearGradient>
+  <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="22"/></filter>
+</defs>
+<rect x="40" y="40" width="944" height="944" rx="200" fill="url(#bg)"/>
+<path d="M820.1 393.7 A330 330 0 1 1 656.7 215.4" fill="none" stroke="url(#ring)" stroke-width="64" stroke-linecap="round"/><path d="M690.9 145.3 L755.5 263.6 L622.5 285.5 Z" fill="url(#ring)" stroke="url(#ring)" stroke-width="22" stroke-linejoin="round"/>
+<polygon points="590,262 330,550 505,550 440,762 694,468 522,468" fill="url(#boltsm)" transform="translate(512 512) scale(1.12) translate(-512 -512)"/>
+</svg>
