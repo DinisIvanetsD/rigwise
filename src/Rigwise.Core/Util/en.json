@@ -2677,5 +2677,11 @@
  "🎮  Quando jogas": "🎮  While you play",
  "Abre um jogo: a app mede o ping sozinha. Não tens de fazer nada.": "Open a game: the app measures ping on its own. Nothing to do.",
  "Prioridade de rede para um jogo": "Network priority for a game",
- "Onde os FPS caíram em cada jogo.": "Where FPS dropped in each game."
+ "Onde os FPS caíram em cada jogo.": "Where FPS dropped in each game.",
+ "Há uma versão nova": "A new version is out",
+ "O que muda": "What's new",
+ "A app fecha, atualiza-se e volta a abrir sozinha. As tuas definições e o histórico ficam.": "The app closes, updates itself and opens again. Your settings and history stay.",
+ "Saltar esta versão": "Skip this version",
+ "Mais tarde": "Later",
+ "Atualizar agora": "Update now"
 }

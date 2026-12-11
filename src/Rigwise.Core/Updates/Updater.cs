@@ -188,4 +188,21 @@ public static class Updater
     /// <summary>Corre o script de atualização escondido (a app deve fechar a seguir).</summary>
     public static void Apply(string script) =>
         Process.Start(new ProcessStartInfo("cmd.exe", $"/c \"{script}\"") { CreateNoWindow = true, UseShellExecute = false });
+
+    /// <summary>Notas da versão (Markdown do GitHub) em texto simples: sem **, # nem `, listas com •.</summary>
+    public static string PlainNotes(string notes)
+    {
+        var lines = new List<string>();
+        foreach (var raw in notes.Replace("\r", "").Split('\n'))
+        {
+            var t = raw.Replace("**", "").Replace("`", "");
+            var trimmed = t.Trim();
+            if (trimmed.Length == 0) { if (lines.Count > 0 && lines[^1] != "") lines.Add(""); continue; }
+            if (trimmed.StartsWith('#')) trimmed = trimmed.TrimStart('#', ' ');
+            if (trimmed.StartsWith("- ") || trimmed.StartsWith("* ")) lines.Add("• " + trimmed[2..]);
+            else if (raw.StartsWith(' ') && lines.Count > 0 && lines[^1].StartsWith("• ")) lines[^1] += " " + trimmed; // continuação do ponto
+            else lines.Add(trimmed);
+        }
+        return string.Join("\n", lines).Trim();
+    }
 }
