@@ -62,8 +62,8 @@ public partial class MainWindow
             null when _scanning => Loc.T("A analisar…"),
             null when _scanError is not null => Loc.T("A análise falhou"),
             null => Loc.T("Ainda sem diagnóstico"),
-            >= 90 => "Excelente",
-            >= 75 => "Bom",
+            >= 90 => Loc.T("Excelente"),
+            >= 75 => Loc.T("Bom"),
             >= 50 => Loc.T("Precisa de atenção"),
             _ => Loc.T("Tem problemas sérios"),
         };

@@ -14,7 +14,7 @@
 
 ### [⬇ Download](https://github.com/DinisIvanetsD/rigwise/releases/latest/download/Rigwise-win-x64.zip) · [Website](https://rigwise-vercel.vercel.app)
 
-<img src="docs/img/diag-en.png" width="820" alt="Rigwise diagnostics">
+<img src="docs/img/home-en.png" width="820" alt="Rigwise home">
 
 </div>
 
