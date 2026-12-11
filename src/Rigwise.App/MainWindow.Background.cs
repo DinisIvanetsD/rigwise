@@ -256,16 +256,14 @@ public partial class MainWindow
 
     async Task InstallUpdateAsync(ReleaseInfo rel)
     {
-        var notes = string.IsNullOrWhiteSpace(rel.Notes) ? "" : "\n\nNovidades:\n" + (rel.Notes.Length > 600 ? rel.Notes[..600] + "…" : rel.Notes);
-        var answer = MessageBox.Show(this, Loc.T($"Atualizar para a versão {rel.Version.ToString(3)}?{notes}\n\nA app fecha, atualiza-se e volta a abrir sozinha."),
-            Loc.T("Atualizar Rigwise"), MessageBoxButton.YesNoCancel, MessageBoxImage.Question);
-        if (answer == MessageBoxResult.No)
+        var answer = UpdateDialog.Ask(this, rel);
+        if (answer == UpdateChoice.Skip)
         {
             S.SkippedVersion = rel.Tag; // não volta a avisar desta versão
             S.Save();
             return;
         }
-        if (answer != MessageBoxResult.Yes) return;
+        if (answer != UpdateChoice.Update) return;
 
         CheckUpdateButton.IsEnabled = false;
         try

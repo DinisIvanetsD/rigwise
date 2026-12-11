@@ -1,5 +1,10 @@
 ﻿# Novidades
 
+## Por sair
+
+- **Logo novo:** quadrado azul-escuro com seta circular e raio azul, em vetor; versão simplificada para os ícones pequenos.
+- **Janela de atualização nova:** no tema da app, com o logo, as versões (atual → nova) e as novidades em texto limpo. Botões claros: Atualizar agora, Mais tarde e Saltar esta versão.
+
 ## 0.14.0
 - **App mais simples:** o menu passa a ter 5 entradas: Início, Jogos, Limpar e acelerar, Problemas e Mais.
   As páginas avançadas (processos, serviços, Wi-Fi, inventário…) ficam em "Mais", numa grelha de atalhos.
