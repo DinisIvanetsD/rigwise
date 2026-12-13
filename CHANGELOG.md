@@ -1,6 +1,8 @@
 ﻿# Novidades
 
-## Por sair
+## 1.0.0
+
+- **Primeira versão estável.** A numeração recomeça: daqui em diante, 1.x traz melhorias e 1.0.x correções.
 
 - **Logo novo:** quadrado azul-escuro com seta circular e raio azul, em vetor; versão simplificada para os ícones pequenos.
 - **Corrigido: atualizar falhava em PCs com acentos no nome de utilizador** (ex.: C:\Users\João): a app voltava a abrir a versão antiga. O mesmo na desinstalação.
