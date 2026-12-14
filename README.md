@@ -14,7 +14,7 @@
 
 ### [⬇ Download](https://github.com/DinisIvanetsD/rigwise/releases/latest/download/PCOptimizer-win-x64.zip) · [Website](https://rigwise-vercel.vercel.app)
 
-<img src="docs/img/diag-en.png" width="820" alt="Rigwise diagnostics">
+<img src="docs/img/demo.gif" width="820" alt="Rigwise demo">
 
 </div>
 

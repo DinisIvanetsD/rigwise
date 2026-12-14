@@ -541,6 +541,7 @@
  "Desligar a hibernação? Também desliga o \"Arranque rápido\" do Windows. Podes voltar a ligar com: powercfg /h on": "Turn off hibernation? It also turns off Windows \"Fast startup\". You can turn it back on with: powercfg /h on",
  "Desligar a limitação de rede multimédia": "Turn off multimedia network throttling",
  "Desligar a poupança de energia PCI Express": "Turn off PCI Express power saving",
+ "Desktop / Trabalho / Bateria": "Desktop / Work / Battery",
  "Desligar a suspensão seletiva USB": "Turn off USB selective suspend",
  "Desligar hibernação": "Turn off hibernation",
  "Desligar o Copilot": "Turn off Copilot",
