@@ -2685,5 +2685,9 @@
  "Mais tarde": "Later",
  "Atualizar agora": "Update now",
  "A atualização não terminou: alguns ficheiros estavam em uso (antivírus, ou outra janela da app).\n\nTenta outra vez em Mais → Definições → Atualizações da app.": "The update didn't finish: some files were in use (antivirus, or another app window).\n\nTry again in More → Settings → App updates.",
- "Excelente": "Excellent"
+ "Excelente": "Excellent",
+ "Drivers opcionais da Microsoft. Só instala se tiveres um problema com essa peça: às vezes são mais antigos do que o que já tens.": "Optional Microsoft drivers. Only install one if you have a problem with that part: sometimes they're older than what you already have.",
+ "Cancelado: sem ponto de restauro.": "Cancelled: no restore point.",
+ "O Windows não criou o ponto de restauro (o Restauro do Sistema está desligado, ou já foi criado um nas últimas 24 h).\n\n": "Windows didn't create the restore point (System Restore is off, or one was already created in the last 24 h).\n\n",
+ "Sem ele, se um driver correr mal não há forma fácil de voltar atrás. Continuar mesmo assim?": "Without it, if a driver goes wrong there's no easy way back. Continue anyway?"
 }

@@ -73,8 +73,11 @@ public static class DriverDownloads
         var tasks = new List<Task<DriverOffer?>>();
         foreach (var k in keys)
         {
+            var gpu = k.Category == Loc.T("Placa gráfica");
             if (k.Category == "Chipset") tasks.Add(Safe(() => AmdChipsetOfferAsync(ct)));
-            else if (k.HardwareId is string hw && Is(hw, "VEN_10DE") && k.Category == Loc.T("Placa gráfica")) tasks.Add(Safe(() => NvidiaOfferAsync(k, ct)));
+            else if (gpu && k.HardwareId is string hw && Is(hw, "VEN_10DE")) tasks.Add(Safe(() => NvidiaOfferAsync(k, ct)));
+            // AMD/Intel: o driver do catálogo não traz o Adrenalin / Arc Control e deixa-os a dar erro de versão
+            else if (gpu && k.Status != KeyDriverStatus.Missing) continue;
             else if (k.HardwareId is string id) tasks.Add(Safe(() => CatalogOfferAsync(k.Device, id, k.Version, k.Date, ct)));
         }
         foreach (var p in problems.Where(p => p.Kind is DeviceProblemKind.Missing or DeviceProblemKind.Broken && p.HardwareId != null))
@@ -149,7 +152,9 @@ public static class DriverDownloads
         var specific = Regex.Match(hardwareId, @"^[^\\]+\\.*?(SUBSYS_[0-9A-F]{8})", RegexOptions.IgnoreCase);
         var generic = Regex.Match(hardwareId, @"^[^\\]+\\(FUNC_\d+&)?(VEN|VID)_[0-9A-Z]{4}&(DEV|PID)_[0-9A-Z]{4}", RegexOptions.IgnoreCase);
         if (specific.Success) queries.Add(specific.Value);
-        if (generic.Success) queries.Add(generic.Value);
+        // o ID genérico (só VEN/DEV) devolve drivers feitos para PCs de outras marcas (ex.: áudio da Dell num PC montado):
+        // trocar um driver que funciona por um desses estraga o som/rede. Só serve quando não há driver nenhum.
+        if (generic.Success && current is null) queries.Add(generic.Value);
         if (queries.Count == 0) queries.Add(hardwareId);
 
         foreach (var q in queries.Distinct(StringComparer.OrdinalIgnoreCase))

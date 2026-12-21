@@ -106,6 +106,12 @@ public partial class MainWindow : Window
             };
         }
 
+        IsVisibleChanged += (_, _) =>
+        {
+            if (!IsVisible) ReleaseMemory();
+            else if (_lastSnapshot is { } s) OnMonitorUpdate(s);
+        };
+
         Loaded += async (_, _) =>
         {
             // o Início mostra logo o gráfico e o antes/depois; a análise preenche o resto quando acaba
@@ -677,8 +683,16 @@ public partial class MainWindow : Window
 
     // ============================== Monitor ==============================
 
+    MonitorSnapshot? _lastSnapshot;
+
+    /// <summary>Devolve ao Windows a memória que já não é precisa (na barra de tarefas o GC quase não corre sozinho).</summary>
+    static void ReleaseMemory() => Task.Run(() => GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, true, true));
+
     void OnMonitorUpdate(MonitorSnapshot s)
     {
+        _lastSnapshot = s;
+        if (!IsVisible) return; // escondida na barra: não vale a pena redesenhar; ao abrir mostra a última medição
+
         CpuText.Text = $"{s.CpuPercent:N0}%";
         CpuBar.Value = s.CpuPercent;
         RamText.Text = $"{s.Memory.LoadPercent}%  ·  {s.Memory.UsedGb:N1} / {s.Memory.TotalGb:N1} GB";

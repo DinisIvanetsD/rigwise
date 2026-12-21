@@ -95,7 +95,7 @@ public sealed class DeviceVm : DriverRowVm
 
 public sealed class DriverUpdateVm : DriverRowVm
 {
-    bool _isSelected = true;
+    bool _isSelected; // opcionais: só se o utilizador os escolher
 
     public DriverUpdateVm(DriverUpdate u) => Update = u;
 

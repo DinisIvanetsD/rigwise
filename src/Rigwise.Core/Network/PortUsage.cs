@@ -26,9 +26,10 @@ public static class PortUsage
         var udp = CountByPid(isTcp: false);
         var pids = tcp.Keys.Union(udp.Keys);
         var holders = pids
-            .Select(pid => new PortHolder(pid, ProcessName(pid), tcp.GetValueOrDefault(pid), udp.GetValueOrDefault(pid)))
-            .OrderByDescending(h => h.Total)
+            .OrderByDescending(pid => tcp.GetValueOrDefault(pid) + udp.GetValueOrDefault(pid))
             .Take(top)
+            // o nome só dos que se mostram: cada GetProcessById percorre todos os processos do Windows
+            .Select(pid => new PortHolder(pid, ProcessName(pid), tcp.GetValueOrDefault(pid), udp.GetValueOrDefault(pid)))
             .ToList();
         return new PortSnapshot(tcp.Values.Sum(), udp.Values.Sum(), holders);
     }

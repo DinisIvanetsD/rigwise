@@ -1,5 +1,17 @@
 ﻿# Novidades
 
+## 1.0.1
+
+- **Corrigido: os drivers já não trocam o que funciona.** A app deixa de propor drivers genéricos feitos para PCs
+  de outras marcas e drivers do catálogo da Microsoft para gráficas AMD e Intel que já funcionam.
+- **"Tratar de tudo" mais seguro:** já não instala os drivers opcionais do Windows Update e só reinstala
+  dispositivos com erros que isso costuma resolver. Os opcionais aparecem desmarcados: só instalas os que escolheres.
+- **Ponto de restauro confirmado:** antes de instalar drivers, a app verifica se o Windows o criou mesmo.
+  Se não criou, avisa e pergunta se queres continuar.
+- A janela já não bloqueia enquanto a app procura drivers.
+- **Corrigido: as páginas Processos e Serviços congelavam a janela** por momentos. Agora só desenham o que está à vista.
+- **App mais leve:** gasta menos processador quando está parada, sobretudo escondida na barra de tarefas.
+
 ## 1.0.0
 
 - **Primeira versão estável.** A numeração recomeça: daqui em diante, 1.x traz melhorias e 1.0.x correções.

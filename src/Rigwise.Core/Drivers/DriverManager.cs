@@ -91,6 +91,13 @@ public static class DriverManager
         _ => (DeviceProblemKind.Broken, Loc.T($"Erro {code} no Gestor de Dispositivos.")),
     };
 
+    /// <summary>
+    /// Erros que reinstalar o driver costuma resolver (falta de driver ou driver estragado).
+    /// Os outros (43 = peça a falhar, 12 = conflito, 24, 48, 52…) não se resolvem assim, e remover
+    /// uma gráfica ou controlador a meio pode deixar o ecrã preto ou o PC pendurado: só à mão.
+    /// </summary>
+    public static bool SafeToAutoReinstall(ProblemDevice d) => d.Code is 1 or 3 or 18 or 28 or 31 or 37 or 39 or 40;
+
     /// <summary>Remove o dispositivo e volta a detetá-lo: o Windows reinstala o melhor driver que tiver.</summary>
     public static async Task<string> ReinstallDeviceAsync(ProblemDevice d)
     {

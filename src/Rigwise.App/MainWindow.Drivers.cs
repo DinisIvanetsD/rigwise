@@ -56,7 +56,8 @@ public partial class MainWindow
             DriversSubtitle.Text = Loc.T("A procurar versões novas nos sites oficiais e no Windows Update…");
             try
             {
-                var offers = await DriverDownloads.FindOffersAsync(keys, devices);
+                // fora da interface: WMI e o HTML do catálogo bloqueavam a janela
+                var offers = await Task.Run(() => DriverDownloads.FindOffersAsync(keys, devices));
                 foreach (var k in _keyDrivers)
                     k.Offer = offers.FirstOrDefault(o => o.MatchKey == (k.Driver.Category == "Chipset" ? "chipset" : k.Device));
                 foreach (var d in _devices)
@@ -102,7 +103,6 @@ public partial class MainWindow
     {
         var broken = _devices.Count(d => d.CanReinstall);
         var toUpdate = _keyDrivers.Count(k => k.HasOffer || k.Driver.Status is KeyDriverStatus.Update or KeyDriverStatus.Missing);
-        var downloads = _keyDrivers.Count(k => k.HasOffer) + _devices.Count(d => d.HasOffer);
         var oldSize = _oldPackages.Sum(p => p.Package.SizeBytes);
 
         DrvProblemsCount.Text = broken.ToString();
@@ -127,8 +127,8 @@ public partial class MainWindow
 
         if (_driversBusy) return;
         var manual = _keyDrivers.Count(k => !k.HasOffer && k.Driver.Status is KeyDriverStatus.Update or KeyDriverStatus.Missing);
-        var auto = broken + _driverUpdates.Count + downloads;
-        var total = broken + _driverUpdates.Count + toUpdate;
+        // os opcionais do Windows Update não contam: a Microsoft só os recomenda para resolver um problema concreto
+        var total = broken + toUpdate;
         DriversSummary.Text = total == 0 ? Loc.T("✓ Os teus drivers estão em ordem") : Loc.T($"{total} coisa(s) para tratar nos drivers");
         DriversSubtitle.Text = manual > 0 ? Loc.T($"{manual} só pelo site do fabricante.") : "";
     }
@@ -187,7 +187,7 @@ public partial class MainWindow
         SetDriversBusy(true, Loc.T("A instalar drivers…"), Loc.T("A criar um ponto de restauro…"));
         try
         {
-            await TweakEngine.CreateRestorePointAsync(Loc.T("Rigwise: antes de instalar drivers"));
+            if (!await RestorePointOrAskAsync(Loc.T("Rigwise: antes de instalar drivers"))) return;
             DriversSubtitle.Text = Loc.T("A descarregar e instalar pelo Windows Update (não desligues o PC)…");
             foreach (var u in chosen) { u.Busy = true; u.Message = Loc.T("A instalar…"); }
             var r = await DriverManager.InstallFromWindowsUpdateAsync(chosen.Select(u => u.Update).ToList());
@@ -200,6 +200,16 @@ public partial class MainWindow
             SetDriversBusy(false);
         }
         await ScanDriversAsync();
+    }
+
+    /// <summary>Um driver mau pode impedir o PC de arrancar: sem ponto de restauro não há volta atrás, por isso pergunta.</summary>
+    async Task<bool> RestorePointOrAskAsync(string description)
+    {
+        if (await TweakEngine.TryCreateRestorePointAsync(description)) return true;
+        return MessageBox.Show(this,
+            Loc.T("O Windows não criou o ponto de restauro (o Restauro do Sistema está desligado, ou já foi criado um nas últimas 24 h).\n\n") +
+            Loc.T("Sem ele, se um driver correr mal não há forma fácil de voltar atrás. Continuar mesmo assim?"),
+            "Rigwise", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) == MessageBoxResult.Yes;
     }
 
     void AskReboot(DriverInstallResult r)
@@ -229,7 +239,12 @@ public partial class MainWindow
 
         vm.Busy = true;
         vm.Message = Loc.T("A criar um ponto de restauro…");
-        await TweakEngine.CreateRestorePointAsync(Loc.T("Rigwise: antes de instalar ") + offer.Title);
+        if (!await RestorePointOrAskAsync(Loc.T("Rigwise: antes de instalar ") + offer.Title))
+        {
+            vm.Busy = false;
+            vm.Message = Loc.T("Cancelado: sem ponto de restauro.");
+            return;
+        }
         var r = await InstallOfferAsync(vm, offer);
         if (r.Reboot) AskReboot(new DriverInstallResult(1, 0, true, r.Message));
     }
@@ -313,15 +328,16 @@ public partial class MainWindow
 
     async void DriversFixAll_Click(object sender, RoutedEventArgs e)
     {
-        var updates = _driverUpdates.ToList();
-        var broken = _devices.Where(d => d.CanReinstall).ToList();
+        // os opcionais do Windows Update ficam de fora: muitas vezes são versões mais antigas ou de outra marca
+        // do que a que já tens (ex.: driver da gráfica velho por cima do da NVIDIA/AMD). Só instala quem os escolher.
+        var broken = _devices.Where(d => DriverManager.SafeToAutoReinstall(d.Device)).ToList();
         var old = _oldPackages.ToList();
         var manual = _keyDrivers.Where(k => !k.HasOffer && k.Driver.Status is KeyDriverStatus.Update or KeyDriverStatus.Missing).ToList();
         // cópia de cada oferta agora: o ciclo não pode depender de a linha ainda ter a oferta quando chegar a vez dela
         var offers = _keyDrivers.Where(k => k.HasOffer).Cast<DriverRowVm>().Concat(_devices.Where(d => d.HasOffer))
             .Select(vm => (Vm: vm, Offer: vm.Offer!)).ToList();
 
-        if (updates.Count + broken.Count + old.Count + offers.Count == 0)
+        if (broken.Count + old.Count + offers.Count == 0)
         {
             if (manual.Count == 0)
             {
@@ -335,7 +351,6 @@ public partial class MainWindow
         if (!EnsureAdmin()) return;
 
         var plan = new List<string> { Loc.T("• Criar um ponto de restauro (para poderes voltar atrás)") };
-        if (updates.Count > 0) plan.Add(Loc.T($"• Instalar {updates.Count} driver(s) do Windows Update"));
         foreach (var o in offers)
             plan.Add(Loc.T($"• Descarregar e instalar {o.Offer.Title}") + (o.Offer.SizeBytes > 0 ? $" ({DriverRowVm.Size(o.Offer.SizeBytes)})" : "") + $" — {o.Offer.Source}");
         if (broken.Count > 0) plan.Add(Loc.T($"• Reinstalar {broken.Count} dispositivo(s) sem driver / com erro"));
@@ -348,15 +363,7 @@ public partial class MainWindow
         var reboot = false;
         try
         {
-            report.Add(await TweakEngine.CreateRestorePointAsync(Loc.T("Rigwise: antes de tratar dos drivers")));
-
-            if (updates.Count > 0)
-            {
-                DriversSubtitle.Text = Loc.T($"A instalar {updates.Count} driver(s) pelo Windows Update (não desligues o PC)…");
-                var r = await DriverManager.InstallFromWindowsUpdateAsync(updates.Select(u => u.Update).ToList());
-                report.Add(Loc.T("Windows Update: ") + r.Message);
-                reboot |= r.RebootRequired;
-            }
+            if (!await RestorePointOrAskAsync(Loc.T("Rigwise: antes de tratar dos drivers"))) return;
 
             // os que estão na fila ficam bloqueados (sem botões) até chegar a vez deles
             foreach (var o in offers)

@@ -1,13 +1,37 @@
+using System.Collections.ObjectModel;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Threading;
 using Rigwise.Core.Monitoring;
 using Rigwise.Core.Util;
 
 namespace Rigwise.App;
 
-public sealed record ProcessRowVm(ProcessRow Row)
+public sealed class ProcessRowVm(ProcessRow row) : Observable
 {
+    ProcessRow _row = row;
+
+    public ProcessRow Row
+    {
+        get => _row;
+        set
+        {
+            if (_row == value) return;
+            _row = value;
+            Raise(""); // todas as propriedades vêm da linha
+        }
+    }
+
+    /// <summary>Passa as linhas novas para os cartões que já existem: recriá-los de 3 em 3 s congelava a janela.</summary>
+    public static void Sync(ObservableCollection<ProcessRowVm> view, IReadOnlyList<ProcessRow> rows)
+    {
+        while (view.Count > rows.Count) view.RemoveAt(view.Count - 1);
+        for (var i = 0; i < rows.Count; i++)
+            if (i < view.Count) view[i].Row = rows[i];
+            else view.Add(new ProcessRowVm(rows[i]));
+    }
+
     public string Name => Row.Name;
     public string Detail => $"PID {Row.Pid}" + (Row.Threads > 0 ? $" · {Row.Threads} threads" : "") + (Row.Started is DateTime s ? Loc.T($" · desde {s:dd/MM HH:mm}") : "");
     public string PathText => Row.Path ?? Loc.T("Caminho protegido pelo Windows");
@@ -23,6 +47,7 @@ public partial class MainWindow
 {
     DispatcherTimer? _processTimer;
     List<ProcessRow> _processRows = new();
+    readonly ObservableCollection<ProcessRowVm> _processView = new();
     ProcessSort _processSort = ProcessSort.Cpu;
     bool _processBusy;
 
@@ -50,7 +75,8 @@ public partial class MainWindow
         try
         {
             _processRows = await ProcessManager.SnapshotAsync(TimeSpan.FromSeconds(1));
-            ShowProcesses();
+            // a meio de um clique a linha não pode passar a ser outro processo (ex.: "Terminar"); mostra na próxima volta
+            if (Mouse.LeftButton != MouseButtonState.Pressed) ShowProcesses();
         }
         catch (Exception ex)
         {
@@ -63,7 +89,8 @@ public partial class MainWindow
     void ShowProcesses()
     {
         var shown = ProcessManager.Query(_processRows, ProcessFilter.Text, _processSort);
-        ProcessList.ItemsSource = shown.Take(200).Select(r => new ProcessRowVm(r)).ToList();
+        ProcessRowVm.Sync(_processView, shown.Take(200).ToList());
+        ProcessList.ItemsSource ??= _processView;
         ProcessSummary.Text = _processRows.Count == 0
             ? Loc.T("A ler os processos…")
             : Loc.T($"{_processRows.Count} processos · a mostrar {Math.Min(200, shown.Count)}");
