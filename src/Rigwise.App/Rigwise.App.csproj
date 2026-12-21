@@ -14,7 +14,9 @@
     <Product>Rigwise</Product>
     <!-- é o nome que o aviso de administrador do Windows mostra (senão aparecia "Rigwise") -->
     <AssemblyTitle>Rigwise</AssemblyTitle>
-    <Version>1.0.0</Version>
+    <Version>1.0.1</Version>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <TieredPGO>false</TieredPGO>
     <!-- arranque mais rápido: o código vem já compilado (menos JIT ao abrir); só conta no dotnet publish com -r -->
     <PublishReadyToRun>true</PublishReadyToRun>
   </PropertyGroup>

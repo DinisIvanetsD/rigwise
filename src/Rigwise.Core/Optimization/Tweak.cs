@@ -144,13 +144,22 @@ public static class TweakEngine
         return (ok, errors);
     }
 
-    public static async Task<string> CreateRestorePointAsync(string description)
+    public static async Task<string> CreateRestorePointAsync(string description) =>
+        Simulation.Enabled ? Loc.T("🧪 Simulação: o ponto de restauro não foi criado.")
+        : await TryCreateRestorePointAsync(description) ? Loc.T("Ponto de restauro criado.")
+        : Loc.T("Não foi possível criar o ponto de restauro (o Restauro do Sistema pode estar desligado, ou já foi criado um nas últimas 24 h). Os ajustes continuam reversíveis pela app.");
+
+    /// <summary>
+    /// true só se ficou mesmo um ponto de restauro novo. O Checkpoint-Computer não dá erro quando o Windows
+    /// recusa (um por 24 h): só avisa, por isso conta-se os pontos antes e depois.
+    /// </summary>
+    public static async Task<bool> TryCreateRestorePointAsync(string description)
     {
-        if (Simulation.Enabled) return Loc.T("🧪 Simulação: o ponto de restauro não foi criado.");
+        if (Simulation.Enabled) return true;
         var r = await Shell.PowerShellAsync(
-            $"Checkpoint-Computer -Description {Shell.Quote(description)} -RestorePointType MODIFY_SETTINGS -ErrorAction Stop", 300_000);
-        return r.Ok
-            ? Loc.T("Ponto de restauro criado.")
-            : Loc.T("Não foi possível criar o ponto de restauro (o Restauro do Sistema pode estar desligado, ou já foi criado um nas últimas 24 h). Os ajustes continuam reversíveis pela app.");
+            "$b=@(Get-ComputerRestorePoint).Count;" +
+            $"Checkpoint-Computer -Description {Shell.Quote(description)} -RestorePointType MODIFY_SETTINGS -ErrorAction Stop -WarningAction SilentlyContinue;" +
+            "if(@(Get-ComputerRestorePoint).Count -le $b){exit 1}", 300_000);
+        return r.Ok;
     }
 }

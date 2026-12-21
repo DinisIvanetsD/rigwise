@@ -14,6 +14,18 @@ public class DriverTests
         Assert.Equal((decimal)nvidia, DriverDownloads.NvidiaVersion(windows));
     }
 
+    [Theory]
+    [InlineData(28u, true)]  // sem driver
+    [InlineData(39u, true)]  // driver corrompido
+    [InlineData(43u, false)] // peça a falhar (ex.: gráfica): remover deixa o ecrã preto
+    [InlineData(12u, false)] // conflito de recursos
+    [InlineData(48u, false)] // bloqueado: precisa de versão nova, não de reinstalar
+    public void Tratar_de_tudo_so_reinstala_quando_isso_resolve(uint code, bool expected)
+    {
+        var d = new ProblemDevice("x", "id", "Display", null, code, DriverManager.Explain(code).Kind, "");
+        Assert.Equal(expected, DriverManager.SafeToAutoReinstall(d));
+    }
+
     [Fact]
     public void Versao_invalida_nao_rebenta()
     {

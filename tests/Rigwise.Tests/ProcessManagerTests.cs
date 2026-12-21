@@ -76,4 +76,24 @@ public class ProcessManagerTests
     [Fact]
     public void Take_reads_this_machine_without_throwing() =>
         Assert.Contains(ProcessManager.Take(), p => p.Pid == Environment.ProcessId);
+
+    [Fact]
+    public void Sync_reuses_the_existing_cards()
+    {
+        static ProcessRow Row(int pid, double cpu) => new(pid, "p" + pid, cpu, 100, 1, null, T, false);
+        var view = new System.Collections.ObjectModel.ObservableCollection<Rigwise.App.ProcessRowVm>();
+        Rigwise.App.ProcessRowVm.Sync(view, new[] { Row(100, 1), Row(200, 2) });
+        var first = view[0];
+        var raised = 0;
+        first.PropertyChanged += (_, _) => raised++;
+
+        Rigwise.App.ProcessRowVm.Sync(view, new[] { Row(300, 9), Row(100, 1), Row(200, 2) });
+        Assert.Same(first, view[0]);
+        Assert.Equal(1, raised);
+        Assert.Equal(new[] { 300, 100, 200 }, view.Select(v => v.Row.Pid));
+
+        Rigwise.App.ProcessRowVm.Sync(view, new[] { Row(300, 9) });
+        Assert.Equal(300, Assert.Single(view).Row.Pid);
+        Assert.Equal(1, raised); // linha igual: não redesenha
+    }
 }

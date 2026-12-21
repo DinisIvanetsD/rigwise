@@ -31,6 +31,7 @@ public partial class MainWindow
         await StartGamingAsync();
         await RunScanAsync();
         await NotifyNewCrashAsync();
+        ReleaseMemory(); // a análise do arranque deixa muito lixo
 
         _maintenanceTimer = new DispatcherTimer { Interval = TimeSpan.FromMinutes(30) };
         _maintenanceTimer.Tick += async (_, _) => { await NotifyNewCrashAsync(); await MaintenanceIfDueAsync(); await SmartChecksAsync(); };
