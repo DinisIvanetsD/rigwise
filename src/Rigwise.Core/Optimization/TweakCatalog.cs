@@ -379,7 +379,7 @@ public static class TweakCatalog
         },
         new OptimizationProfile
         {
-            Id = "desktop", Icon = "🖥", Name = "Desktop / Trabalho / Bateria",
+            Id = "desktop", Icon = "🖥", Name = Loc.T("Desktop / Trabalho / Bateria"),
             Summary = Loc.T("Rápido no dia a dia e poupa energia."),
             Notes = Loc.T("Vê também a aba Arranque: desativar programas que arrancam com o Windows é o ajuste com mais impacto no dia a dia."),
             TweakIds = new[] { "power.balanced", "desk.suggestions_off", "desk.search_web_off", "game.dvr_off", "net.delivery_opt_off" },
