@@ -1,6 +1,6 @@
 # Rigwise (Windows)
 
-App para diagnosticar, otimizar e vigiar um PC com Windows 10/11. Feita em C# / .NET 8 / WPF.
+App para diagnosticar, otimizar e vigiar um PC com Windows 10/11. Feita em C# / .NET 10 / WPF.
 
 ## Como correr
 
