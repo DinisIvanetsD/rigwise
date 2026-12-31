@@ -432,7 +432,9 @@ public static class AppInventory
         var (file, args, silent) = SilentCommand(a);
         try
         {
-            using var p = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(file, args) { UseShellExecute = true });
+            using var p = MustDropAdmin(a.RegistryKeyPath, Admin.IsElevated)
+                ? Shell.OpenWithoutAdmin(file, args)
+                : System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(file, args) { UseShellExecute = true });
             if (p != null)
             {
                 using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
@@ -440,9 +442,13 @@ public static class AppInventory
                 try { await p.WaitForExitAsync(timeout.Token); } catch (OperationCanceledException) { }
             }
         }
-        catch (System.ComponentModel.Win32Exception)
+        catch (System.ComponentModel.Win32Exception ex) when (ex.NativeErrorCode == 1223) // ERROR_CANCELLED
         {
             return new(false, false, Loc.T("Cancelado (o pedido de administrador foi recusado)."));
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            return new(false, false, Loc.T("Não consegui abrir o desinstalador deste programa. Usa Definições › Aplicações."));
         }
 
         // muitos desinstaladores (NSIS, Inno) copiam-se para uma pasta temporária e terminam logo:
@@ -457,11 +463,31 @@ public static class AppInventory
 
     static bool StillInstalled(InstalledApp a) => a.RegistryKeyPath is null || Reg.KeyExists(a.RegistryKeyPath);
 
+    /// <summary>
+    /// O HKCU é editável sem administrador: qualquer programa pode lá pôr um comando. Como administrador,
+    /// esses desinstaladores abrem sem os nossos direitos (se precisarem, pedem-nos eles ao utilizador).
+    /// </summary>
+    public static bool MustDropAdmin(string? registryKeyPath, bool elevated) =>
+        elevated && registryKeyPath?.StartsWith(@"HKLM\", StringComparison.OrdinalIgnoreCase) != true;
+
+    /// <summary>Separa o programa dos argumentos, para o abrir diretamente, sem passar pelo cmd (onde um & correria outro comando).</summary>
+    public static (string File, string Args) SplitCommand(string command)
+    {
+        var cmd = Environment.ExpandEnvironmentVariables(command).Trim();
+        var m = Regex.Match(cmd, @"^""([^""]+)""?\s*(.*)$", RegexOptions.Singleline);
+        if (!m.Success) m = Regex.Match(cmd, @"^((?:[A-Z]:|\\\\).+?\.(?:exe|com|bat|cmd|msi))(?:\s+(.*))?$", RegexOptions.IgnoreCase | RegexOptions.Singleline);
+        if (!m.Success) m = Regex.Match(cmd, @"^(\S+)\s*(.*)$", RegexOptions.Singleline); // ex.: winget uninstall …
+        return (m.Groups[1].Value, m.Groups[2].Value.Trim());
+    }
+
     /// <summary>Escolhe o comando: o "silencioso" oficial, ou os parâmetros silenciosos do tipo de instalador.</summary>
-    static (string File, string Args, bool Silent) SilentCommand(InstalledApp a)
+    public static (string File, string Args, bool Silent) SilentCommand(InstalledApp a)
     {
         if (!string.IsNullOrWhiteSpace(a.QuietUninstallCommand))
-            return ("cmd.exe", $"/c \"{a.QuietUninstallCommand}\"", true);
+        {
+            var quiet = SplitCommand(a.QuietUninstallCommand);
+            return (quiet.File, quiet.Args, true);
+        }
 
         var cmd = a.UninstallCommand!.Trim();
         if (cmd.StartsWith("MsiExec", StringComparison.OrdinalIgnoreCase))
@@ -470,9 +496,7 @@ public static class AppInventory
             return ("msiexec.exe", $"/x {guid} /qn /norestart", true);
         }
 
-        var exe = ExeFromCommand(cmd);
-        if (exe is null) return ("cmd.exe", "/c " + cmd, false);
-        var args = cmd.StartsWith('"') ? cmd[Math.Min(cmd.Length, exe.Length + 2)..].Trim() : cmd[(cmd.IndexOf(".exe", StringComparison.OrdinalIgnoreCase) + 4)..].Trim();
+        var (exe, args) = SplitCommand(cmd);
         var name = Path.GetFileName(exe);
 
         if (Regex.IsMatch(name, @"^unins\d+\.exe$", RegexOptions.IgnoreCase))            // Inno Setup

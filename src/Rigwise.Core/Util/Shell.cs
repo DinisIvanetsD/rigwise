@@ -83,6 +83,21 @@ public static class Shell
         return firstLine.Length > 300 ? firstLine[..300] + "…" : firstLine;
     }
 
+    /// <summary>
+    /// Abre um programa com os direitos normais do utilizador, mesmo que a app esteja como administrador: quem o abre é
+    /// o explorador do Windows. Lança uma exceção se não der (nunca o abre como administrador). O processo não é nosso,
+    /// por isso devolve sempre null.
+    /// </summary>
+    public static Process? OpenWithoutAdmin(string file, string args)
+    {
+        dynamic shell = Activator.CreateInstance(Type.GetTypeFromProgID("Shell.Application", true)!)!;
+        // 8 = SWC_DESKTOP, 1 = SWFO_NEEDDISPATCH: a janela do ambiente de trabalho, que corre sem administrador
+        int hwnd = 0;
+        dynamic desktop = shell.Windows().FindWindowSW(0, 0, 8, ref hwnd, 1) ?? throw new InvalidOperationException("explorer.exe");
+        desktop.Document.Application.ShellExecute(file, args, "", "open", 1);
+        return null;
+    }
+
     /// <summary>Abre um programa/documento/URL. Devolve false se o utilizador cancelou o pedido de administrador.</summary>
     public static bool Open(string target, string args = "", bool elevated = false)
     {
