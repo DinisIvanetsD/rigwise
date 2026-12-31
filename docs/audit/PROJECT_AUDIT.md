@@ -7,7 +7,7 @@ Tudo o que está aqui foi confirmado no código. Onde só as docs o afirmam, diz
 
 | Projeto | Papel | Tamanho |
 |---|---|---|
-| `src/Rigwise.Core` (net8.0-windows) | Toda a lógica: diagnóstico, ajustes, rede, drivers, recuperação, FPS, instalador/atualizador | ~19 000 linhas C# + `Util/en.json` (2 127 traduções) |
+| `src/Rigwise.Core` (net10.0-windows) | Toda a lógica: diagnóstico, ajustes, rede, drivers, recuperação, FPS, instalador/atualizador | ~19 000 linhas C# + `Util/en.json` (2 127 traduções) |
 | `src/Rigwise.App` (WPF) | Interface: `MainWindow.xaml` (2 661 linhas) + 20 ficheiros parciais `MainWindow.*.cs` | ~8 500 linhas |
 | `src/Rigwise.Cli` | Consola de desenvolvimento/diagnóstico (`diag`, `tweaks`, `net`, `recover`, `timeline`, ...) | 447 linhas |
 | `tests/Rigwise.Tests` (xUnit) | 384 testes, todos a passar (base medida em 2026-12-09, 6 s) | 28 ficheiros |

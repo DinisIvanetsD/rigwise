@@ -1,5 +1,13 @@
 ﻿# Novidades
 
+## 1.0.2
+
+- **Passa para o .NET 10:** o .NET 8, usado até aqui, deixou de ter suporte em novembro de 2026. Não precisas de instalar nada.
+- **Desinstalar programas é mais seguro:** o comando de desinstalação já não passa pela linha de comandos do Windows. Com a app
+  como administrador, os desinstaladores que qualquer programa pode alterar abrem com direitos normais.
+- **Corrigido:** se um desinstalador não abrir, a app já não diz "Cancelado"; diz que não o conseguiu abrir.
+- O nome do perfil "Desktop / Trabalho / Bateria" aparece traduzido em inglês.
+
 ## 1.0.1
 
 - **Corrigido: os drivers já não trocam o que funciona.** A app deixa de propor drivers genéricos feitos para PCs

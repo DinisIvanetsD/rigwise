@@ -76,7 +76,7 @@ Add-LocalGroupMember -SID S-1-5-32-559 -Member $env:USERNAME
 
 ## Build from source
 
-The source code is in this repository (C# / .NET 8 / WPF). See [DEVELOPMENT.md](DEVELOPMENT.md) for how to build and run it.
+The source code is in this repository (C# / .NET 10 / WPF). See [DEVELOPMENT.md](DEVELOPMENT.md) for how to build and run it.
 
 ```bash
 dotnet run --project src/Rigwise.App
